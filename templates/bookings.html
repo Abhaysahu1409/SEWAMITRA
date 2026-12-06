@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Bookings &amp; Price Negotiation — SEWAMITRA{% endblock %}
+
+{% block content %}
+<section class="section" style="padding:36px 0 64px;">
+  <div class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:24px;">
+      <div>
+        <h1 style="font-size:1.65rem;">Bookings, Quotations &amp; Price Negotiation</h1>
+        <p style="color:var(--ink-secondary); margin:0;">Compare offers, negotiate fairly, update job progress, and settle via Wallet or Razorpay Test Mode.</p>
+      </div>
+      <a href="/workers" class="btn btn-outline btn-sm">New Service Request</a>
+    </div>
+
+    {% if (bookings | length) == 0 %}
+      <div class="card empty-state">
+        <div class="icon-tile icon-tile-green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <h3>No bookings found</h3>
+        <p>Browse independent local workers to request your first transparent quotation.</p>
+        <a href="/workers" class="btn btn-primary btn-sm">Find Workers</a>
+      </div>
+    {% else %}
+      <div class="grid-2" style="grid-template-columns: 0.9fr 1.3fr; align-items:start;">
+        <!-- Booking List -->
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          {% for b in bookings %}
+            <a href="/bookings?id={{ b.id }}" class="card card-hover" style="display:block; color:inherit; {% if selected_booking and selected_booking.id == b.id %}border-color:var(--green-primary); background:var(--green-tint);{% endif %}">
+              <div class="meta-line" style="justify-content:space-between; margin-bottom:6px;">
+                <span class="mono" style="font-weight:600;">{{ b.booking_code }}</span>
+                <span class="status-label {% if b.status in ['Paid', 'Completed', 'Accepted'] %}status-verified{% elif b.status == 'Cancelled' %}status-danger{% else %}status-info{% endif %}">{{ b.status }}</span>
+              </div>
+              <strong style="display:block; font-size:1rem;">{{ b.service_title }}</strong>
+              <div class="meta-line" style="margin-top:6px; justify-content:space-between;">
+                <span>{{ b.counterparty_name }}</span>
+                <span class="mono" style="color:var(--ink-primary); font-weight:600;">₹{{ (b.agreed_price or b.proposed_budget) | int }}</span>
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+
+        <!-- Selected Booking Negotiation & Actions -->
+        {% if selected_booking %}
+          {% set current_offer = (selected_booking.agreed_price or selected_booking.proposed_budget) | int %}
+          {% set init_offer = selected_booking.proposed_budget | int %}
+          {% set offer_delta = current_offer - init_offer %}
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:start; flex-wrap:wrap; gap:10px; padding-bottom:14px; border-bottom:1px solid var(--border-hairline);">
+              <div>
+                <div class="meta-line">
+                  <span class="mono">{{ selected_booking.booking_code }}</span>
+                  <span>&middot;</span>
+                  <span>{{ selected_booking.category }}</span>
+                  <span>&middot;</span>
+                  <span>{{ selected_booking.scheduled_date }} {{ selected_booking.scheduled_time }}</span>
+                </div>
+                <h2 style="font-size:1.35rem; margin-top:4px;">{{ selected_booking.service_title }}</h2>
+              </div>
+              <div style="text-align:right;">
+                <span class="status-label status-info">{{ selected_booking.status }}</span>
+                <div class="mono" style="font-size:1.3rem; font-weight:700; color:var(--green-primary); margin-top:4px;">
+                  ₹{{ current_offer }}
+                </div>
+              </div>
+            </div>
+
+            <div class="offer-compare-grid">
+              <div class="offer-compare-item">
+                <span>Initial Proposed</span>
+                <strong class="tabular-nums">₹{{ init_offer }}</strong>
+              </div>
+              <div class="offer-compare-item">
+                <span>Current Active Offer</span>
+                <strong class="tabular-nums" style="color:var(--green-primary);">₹{{ current_offer }}</strong>
+              </div>
+              <div class="offer-compare-item">
+                <span>Price Change</span>
+                {% if offer_delta == 0 %}
+                  <strong class="tabular-nums">₹0 (Same)</strong>
+                {% elif offer_delta < 0 %}
+                  <strong class="tabular-nums" style="color:var(--green-primary);">-₹{{ 0 - offer_delta }}</strong>
+                {% else %}
+                  <strong class="tabular-nums" style="color:var(--blue-primary);">+₹{{ offer_delta }}</strong>
+                {% endif %}
+              </div>
+            </div>
+
+            <div style="padding:14px 0; border-bottom:1px solid var(--border-hairline); font-size:0.9rem; color:var(--ink-secondary);">
+              <p style="margin-bottom:6px;"><strong>Scope:</strong> {{ selected_booking.description }}</p>
+              <p style="margin:0;"><strong>Address:</strong> {{ selected_booking.address }} &middot; <strong>Payment:</strong> {{ selected_booking.payment_status }}</p>
+            </div>
+
+            <!-- Quotation History -->
+            <div style="padding:16px 0;">
+              <h3 style="font-size:1rem; margin-bottom:10px;">Quotation &amp; Negotiation Timeline</h3>
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                {% for q in quotations %}
+                  <div style="padding:10px 14px; border:1px solid var(--border-hairline); border-radius:var(--radius-sm); background:var(--bg-subtle);">
+                    <div class="meta-line" style="justify-content:space-between; margin-bottom:4px;">
+                      <strong>{{ q.sender_name }} ({{ q.sender_role }})</strong>
+                      <span class="mono" style="font-weight:700; color:var(--ink-primary);">₹{{ q.amount | int }} &middot; {{ q.status }}</span>
+                    </div>
+                    <p style="margin:0; font-size:0.875rem; color:var(--ink-secondary);">{{ q.message }}</p>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <!-- Counter-Offer / Send Quote Form -->
+            {% if selected_booking.status in ['Requested', 'Quoted', 'Negotiating'] %}
+              <form action="/api/bookings/{{ selected_booking.id }}/quote" method="POST" data-ajax-form data-success-msg="Counter-offer sent!" style="padding-top:14px; border-top:1px solid var(--border-hairline);">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                  <h3 style="font-size:1rem; margin:0;">Negotiate Price / Send Counter-Offer</h3>
+                  <div class="nego-presets">
+                    <button type="button" class="nego-preset-btn" data-counter-pct="-15">-15%</button>
+                    <button type="button" class="nego-preset-btn" data-counter-pct="-10">-10%</button>
+                    <button type="button" class="nego-preset-btn" data-counter-pct="-5">-5%</button>
+                    <button type="button" class="nego-preset-btn" data-counter-pct="5">+5%</button>
+                    <button type="button" class="nego-preset-btn" data-counter-pct="10">+10%</button>
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="q-amt">Your Counter-Offer Price (₹)</label>
+                    <input id="q-amt" name="amount" type="number" min="50" required class="input mono" data-base-offer="{{ current_offer }}" value="{{ current_offer }}">
+                    <div id="q-nego-diff" class="nego-diff-line">Matches current offer</div>
+                  </div>
+                  <div class="form-group">
+                    <label for="q-msg">Breakdown / Counter Note</label>
+                    <input id="q-msg" name="message" class="input" required placeholder="e.g. Adjusted for labour only, or includes spare parts">
+                  </div>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                  <button type="submit" class="btn btn-blue btn-sm">Send Counter-Offer</button>
+                  <button type="button" class="btn btn-primary btn-sm"
+                          data-action-url="/api/bookings/{{ selected_booking.id }}/status"
+                          data-action-payload='{"action":"accept_quote"}'
+                          data-success-msg="Quotation accepted! Booking confirmed.">
+                    Accept Current ₹{{ current_offer }}
+                  </button>
+                  <button type="button" class="btn btn-outline btn-sm"
+                          data-action-url="/api/bookings/{{ selected_booking.id }}/status"
+                          data-action-payload='{"action":"cancel"}'
+                          data-success-msg="Booking cancelled.">
+                    Cancel Request
+                  </button>
+                </div>
+              </form>
+            {% endif %}
+
+            <!-- Execution & Payment Controls -->
+            <div style="display:flex; flex-wrap:wrap; gap:10px; padding-top:16px; border-top:1px solid var(--border-hairline); margin-top:16px;">
+              {% if current_user.role == 'worker' and selected_booking.status == 'Accepted' %}
+                <button type="button" class="btn btn-primary btn-sm"
+                        data-action-url="/api/bookings/{{ selected_booking.id }}/status"
+                        data-action-payload='{"action":"start_job"}'
+                        data-success-msg="Job marked In Progress.">
+                  Start Job
+                </button>
+              {% endif %}
+
+              {% if current_user.role == 'worker' and selected_booking.status == 'In Progress' %}
+                <button type="button" class="btn btn-primary btn-sm"
+                        data-action-url="/api/bookings/{{ selected_booking.id }}/status"
+                        data-action-payload='{"action":"complete_job"}'
+                        data-success-msg="Job marked Completed!">
+                  Mark Job Completed
+                </button>
+              {% endif %}
+
+              {% if current_user.role == 'customer' and selected_booking.status in ['Accepted', 'In Progress', 'Completed'] and selected_booking.payment_status == 'Unpaid' %}
+                <button type="button" class="btn btn-primary btn-sm"
+                        data-action-url="/api/bookings/{{ selected_booking.id }}/pay"
+                        data-action-payload='{"method":"wallet"}'
+                        data-success-msg="Paid via Digital Wallet!">
+                  Pay ₹{{ (selected_booking.agreed_price or selected_booking.proposed_budget) | int }} via Wallet (Bal: ₹{{ wallet.balance | int if wallet else 0 }})
+                </button>
+                <button type="button" class="btn btn-blue btn-sm"
+                        data-open-razorpay
+                        data-rzp-mode="booking"
+                        data-booking-id="{{ selected_booking.id }}"
+                        data-amount="{{ (selected_booking.agreed_price or selected_booking.proposed_budget) | int }}">
+                  Pay via Razorpay (Test Mode)
+                </button>
+              {% endif %}
+
+              {% if selected_booking.status in ['Completed', 'Paid'] %}
+                <a href="/reviews" class="btn btn-outline btn-sm">Leave Rating &amp; Review</a>
+              {% endif %}
+              <a href="/messages?with={% if current_user.id == selected_booking.customer_id %}{{ selected_booking.worker_id }}{% else %}{{ selected_booking.customer_id }}{% endif %}" class="btn btn-outline btn-sm">Open Chat</a>
+              <a href="/safety" class="btn btn-outline btn-sm">Report Issue</a>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

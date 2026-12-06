@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Digital Wallet — SEWAMITRA{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div style="margin-bottom:24px;">
+      <div class="hero-kicker">Transparent Cooperative Ledger</div>
+      <h1 class="section-title">Digital Wallet &amp; Transaction History</h1>
+      <p class="section-desc">Manage service payments, instant 100% worker payouts, and Razorpay Test Mode top-ups.</p>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:32px;">
+      <div class="card kpi-card">
+        <div class="kpi-label">Available Balance</div>
+        <strong class="kpi-value mono" style="font-size:2rem; color:var(--green-primary);">₹{{ wallet.balance | int if wallet else 0 }}</strong>
+        <div class="meta-line">Ready for bookings or payout</div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:1.05rem; margin-bottom:10px;">Add Test Funds (Razorpay Test Mode)</h3>
+        <div style="display:flex; gap:8px;">
+          <input id="topup-amount-input" type="number" min="50" max="25000" value="500" class="input" aria-label="Top-up amount">
+          <button type="button" id="topup-rzp-btn" class="btn btn-blue" data-open-razorpay data-rzp-mode="topup" data-amount="500">Top Up</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:1.05rem; margin-bottom:10px;">Request Bank / UPI Payout</h3>
+        <form action="/api/wallet/withdraw" method="POST" data-ajax-form data-success-msg="Payout request processed!" style="display:flex; gap:8px;">
+          <input name="amount" type="number" min="50" value="500" class="input" aria-label="Withdraw amount">
+          <button type="submit" class="btn btn-outline">Withdraw</button>
+        </form>
+      </div>
+    </div>
+
+    <h2 style="font-size:1.25rem; margin-bottom:14px;">Ledger &amp; Transaction History</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Reference</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th class="text-right">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if (transactions | length) == 0 %}
+            <tr><td colspan="6" style="color:var(--ink-muted);">No wallet transactions recorded yet.</td></tr>
+          {% else %}
+            {% for t in transactions %}
+              <tr>
+                <td class="mono">{{ t.reference_id }}</td>
+                <td>{{ t.tx_type }}</td>
+                <td>{{ t.description }}</td>
+                <td><span class="status-label {% if t.status == 'Test Mode' %}status-info{% else %}status-verified{% endif %}">{{ t.status }}</span></td>
+                <td class="mono" style="font-size:0.8rem; color:var(--ink-muted);">{{ t.created_at }}</td>
+                <td class="text-right mono" style="font-weight:700; color:{% if t.tx_type in ['Debit', 'Payout'] %}var(--red-text){% else %}var(--green-primary){% endif %};">
+                  {% if t.tx_type in ['Debit', 'Payout'] %}-{% else %}+{% endif %}₹{{ t.amount | int }}
+                </td>
+              </tr>
+            {% endfor %}
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

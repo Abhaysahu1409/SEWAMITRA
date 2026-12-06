@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Safety, Complaints &amp; SOS Support — SEWAMITRA{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div style="margin-bottom:28px;">
+      <div class="hero-kicker">Safe &amp; Verified Service Experiences</div>
+      <h1 class="section-title">Safety Charter, Complaints &amp; SOS Help</h1>
+      <p class="section-desc">Raise pricing or service disputes, escalate urgent safety alerts, and review worker verification standards.</p>
+    </div>
+
+    <div class="grid-2" style="align-items:start;">
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <div class="card" style="background:var(--red-tint); border-color:var(--red-border);">
+          <h2 style="font-size:1.2rem; color:var(--red-text); margin-bottom:8px;">Emergency SOS &amp; Helpline</h2>
+          <p style="font-size:0.9rem; color:var(--ink-primary);">
+            If you face an active safety concern during an ongoing job, trigger an immediate SOS alert to the cooperative safety team or call national emergency services (<strong>112</strong>).
+          </p>
+          {% if current_user %}
+            <form action="/api/complaints" method="POST" data-ajax-form data-success-msg="Urgent SOS Alert logged with the Safety Desk!">
+              <input type="hidden" name="category" value="Safety SOS">
+              <input type="hidden" name="severity" value="SOS">
+              <input type="hidden" name="subject" value="Urgent Safety SOS Escalation">
+              <div class="form-group">
+                <label for="sos-desc">Immediate Location / Situation Note</label>
+                <input id="sos-desc" name="description" class="input" required placeholder="Specify address, booking code, and issue">
+              </div>
+              <button type="submit" class="btn btn-danger">Trigger Urgent SOS Ticket</button>
+            </form>
+          {% else %}
+            <a href="/login?next=/safety" class="btn btn-danger btn-sm">Sign In to Trigger SOS Alert</a>
+          {% endif %}
+        </div>
+
+        <div class="card">
+          <h2 style="font-size:1.15rem; margin-bottom:8px;">Our Safety &amp; Verification Standards</h2>
+          <ul style="padding-left:18px; color:var(--ink-secondary); display:flex; flex-direction:column; gap:6px; margin:0;">
+            <li>Government ID &amp; Trade License checks reviewed by cooperative coordinators.</li>
+            <li>All price quotations and counter-offers logged transparently before job start.</li>
+            <li>Two-way rating accountability for both households and workers.</li>
+            <li>24/7 Cooperative Dispute Resolution Desk (<span class="mono">help@sewamitra.in</span>).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:1.25rem; margin-bottom:10px;">Raise a Complaint or Pricing Dispute</h2>
+        {% if current_user %}
+          <form action="/api/complaints" method="POST" data-ajax-form data-success-msg="Complaint ticket submitted.">
+            <div class="form-group">
+              <label for="cmp-subj">Subject</label>
+              <input id="cmp-subj" name="subject" class="input" required minlength="4" placeholder="Brief summary of the issue">
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="cmp-cat">Category</label>
+                <select id="cmp-cat" name="category" class="input">
+                  <option value="Pricing Dispute">Pricing Dispute</option>
+                  <option value="Service Quality">Service Quality</option>
+                  <option value="Account/Verification">Account / Verification</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="cmp-sev">Severity</label>
+                <select id="cmp-sev" name="severity" class="input">
+                  <option value="Normal">Normal</option>
+                  <option value="Urgent">Urgent</option>
+                </select>
+              </div>
+            </div>
+            {% if (bookings | length) > 0 %}
+              <div class="form-group">
+                <label for="cmp-bk">Related Booking (optional)</label>
+                <select id="cmp-bk" name="booking_id" class="input">
+                  <option value="">None / General</option>
+                  {% for b in bookings %}
+                    <option value="{{ b.id }}">{{ b.booking_code }} — {{ b.service_title }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            {% endif %}
+            <div class="form-group">
+              <label for="cmp-desc">Detailed Description</label>
+              <textarea id="cmp-desc" name="description" class="input" required minlength="8" placeholder="Describe what happened and expected resolution."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit Complaint Ticket</button>
+          </form>
+        {% else %}
+          <p style="color:var(--ink-secondary);">Sign in to file or track a complaint ticket.</p>
+          <a href="/login?next=/safety" class="btn btn-primary btn-sm">Sign In</a>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if current_user and (complaints | length) > 0 %}
+      <div style="margin-top:36px;">
+        <h2 style="font-size:1.25rem; margin-bottom:14px;">Your Submitted Tickets</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ticket</th>
+                <th>Subject</th>
+                <th>Category</th>
+                <th>Severity</th>
+                <th>Status</th>
+                <th>Resolution Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for c in complaints %}
+                <tr>
+                  <td class="mono">{{ c.ticket_code }}</td>
+                  <td><strong>{{ c.subject }}</strong></td>
+                  <td>{{ c.category }}</td>
+                  <td><span class="status-label {% if c.severity == 'SOS' %}status-danger{% elif c.severity == 'Urgent' %}status-warn{% else %}status-info{% endif %}">{{ c.severity }}</span></td>
+                  <td><span class="status-label {% if c.status == 'Resolved' %}status-verified{% else %}status-warn{% endif %}">{{ c.status }}</span></td>
+                  <td style="color:var(--ink-secondary);">{{ c.resolution_note or 'Pending review' }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}Login &amp; Customer Registration — SEWAMITRA{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="grid-2" style="align-items:start;">
+      <!-- Left: Sign In / Customer Register Form -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+          <h1 style="font-size:1.5rem;">{% if active_tab == 'register' %}Customer Registration{% else %}Sign In to SEWAMITRA{% endif %}</h1>
+          <div class="segmented-tabs">
+            <a href="/login" class="segmented-tab {% if active_tab != 'register' %}active{% endif %}">Sign In</a>
+            <a href="/register/customer" class="segmented-tab {% if active_tab == 'register' %}active{% endif %}">Register Customer</a>
+          </div>
+        </div>
+
+        {% if active_tab == 'register' %}
+          <form action="/register/customer" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="cust-name">Full Name</label>
+                <input id="cust-name" name="full_name" class="input" required minlength="2" placeholder="e.g. Rohan Joshi">
+              </div>
+              <div class="form-group">
+                <label for="cust-phone">Mobile Number</label>
+                <input id="cust-phone" name="phone" class="input" required minlength="8" placeholder="+91 98230 00000">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="cust-email">Email Address</label>
+              <input id="cust-email" name="email" type="email" class="input" required placeholder="rohan@example.in">
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="cust-city">City</label>
+                <input id="cust-city" name="city" class="input" required value="Pune">
+              </div>
+              <div class="form-group">
+                <label for="cust-area">Neighbourhood / Area</label>
+                <input id="cust-area" name="area" class="input" required placeholder="Kothrud">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="cust-address">Full Service Address</label>
+              <input id="cust-address" name="address" class="input" required placeholder="Flat 401, Society Name, Street">
+            </div>
+            <div class="form-group">
+              <label for="cust-password">Password (min 6 characters)</label>
+              <input id="cust-password" name="password" type="password" class="input" required minlength="6">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Create Customer Account</button>
+          </form>
+        {% else %}
+          <form action="/login" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <div class="form-group">
+              <label for="login-email">Email Address</label>
+              <input id="login-email" name="email" type="email" class="input" required placeholder="you@sewamitra.in">
+            </div>
+            <div class="form-group">
+              <label for="login-password">Password</label>
+              <input id="login-password" name="password" type="password" class="input" required placeholder="Enter password">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+          </form>
+        {% endif %}
+
+        <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border-hairline);">
+          <div style="font-size:0.85rem; color:var(--ink-secondary); margin-bottom:10px;">Register as a different cooperative role:</div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <a href="/register/worker" class="btn btn-outline btn-sm">Worker Sign Up</a>
+            <a href="/register/community" class="btn btn-outline btn-sm">Community Sign Up</a>
+            <a href="/register/business" class="btn btn-outline btn-sm">Business Sign Up</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Sample Demo Accounts & First-Run Admin Claim -->
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <div class="card">
+          <h2 style="font-size:1.2rem; margin-bottom:8px;">Sample Demo Accounts</h2>
+          <p style="font-size:0.875rem; color:var(--ink-secondary); margin-bottom:14px;">
+            Click any role below for instant 1-click sign-in (Password: <span class="mono">Demo@1234</span>) to explore the full platform workflow.
+          </p>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <button type="button" class="demo-account-btn" data-demo-email="customer@sewamitra.in" data-demo-pass="Demo@1234">
+              <div>
+                <strong style="display:block; font-size:0.92rem;">Customer &mdash; Aarav Deshmukh</strong>
+                <span class="mono" style="font-size:0.78rem; color:var(--ink-muted);">customer@sewamitra.in</span>
+              </div>
+              <span style="font-size:0.8rem; font-weight:600; color:var(--green-primary);">Sign In &rarr;</span>
+            </button>
+            <button type="button" class="demo-account-btn" data-demo-email="rajesh.worker@sewamitra.in" data-demo-pass="Demo@1234">
+              <div>
+                <strong style="display:block; font-size:0.92rem;">Worker (Electrician) &mdash; Rajesh Kamble</strong>
+                <span class="mono" style="font-size:0.78rem; color:var(--ink-muted);">rajesh.worker@sewamitra.in</span>
+              </div>
+              <span style="font-size:0.8rem; font-weight:600; color:var(--green-primary);">Sign In &rarr;</span>
+            </button>
+            <button type="button" class="demo-account-btn" data-demo-email="suresh.worker@sewamitra.in" data-demo-pass="Demo@1234">
+              <div>
+                <strong style="display:block; font-size:0.92rem;">Worker (Plumber) &mdash; Suresh Patil</strong>
+                <span class="mono" style="font-size:0.78rem; color:var(--ink-muted);">suresh.worker@sewamitra.in</span>
+              </div>
+              <span style="font-size:0.8rem; font-weight:600; color:var(--green-primary);">Sign In &rarr;</span>
+            </button>
+            <button type="button" class="demo-account-btn" data-demo-email="community@sewamitra.in" data-demo-pass="Demo@1234">
+              <div>
+                <strong style="display:block; font-size:0.92rem;">Community &mdash; Greenfield Heights RWA</strong>
+                <span class="mono" style="font-size:0.78rem; color:var(--ink-muted);">community@sewamitra.in</span>
+              </div>
+              <span style="font-size:0.8rem; font-weight:600; color:var(--blue-primary);">Sign In &rarr;</span>
+            </button>
+            <button type="button" class="demo-account-btn" data-demo-email="business@sewamitra.in" data-demo-pass="Demo@1234">
+              <div>
+                <strong style="display:block; font-size:0.92rem;">Local Business &mdash; Mahalaxmi Hardware</strong>
+                <span class="mono" style="font-size:0.78rem; color:var(--ink-muted);">business@sewamitra.in</span>
+              </div>
+              <span style="font-size:0.8rem; font-weight:600; color:var(--blue-primary);">Sign In &rarr;</span>
+            </button>
+          </div>
+        </div>
+
+        {% if not admin_exists %}
+          <div class="card" style="background:var(--bg-subtle);">
+            <h3 style="font-size:1.05rem; margin-bottom:6px;">First-Run Cooperative Admin Setup</h3>
+            <p style="font-size:0.85rem; color:var(--ink-secondary); margin-bottom:12px;">
+              No administrator account has been claimed yet on this instance. Claim the admin coordinator role below to test worker ID approvals and complaint moderation.
+            </p>
+            <form action="/admin/setup" method="POST">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <div class="form-group">
+                <label for="adm-name">Coordinator Name</label>
+                <input id="adm-name" name="full_name" class="input" value="SEWAMITRA Cooperative Admin" required>
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="adm-email">Admin Email</label>
+                  <input id="adm-email" name="email" type="email" class="input" required placeholder="admin@sewamitra.in">
+                </div>
+                <div class="form-group">
+                  <label for="adm-pass">Admin Password (min 8 chars)</label>
+                  <input id="adm-pass" name="password" type="password" class="input" required minlength="8">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-blue btn-sm">Claim Admin Coordinator Account</button>
+            </form>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

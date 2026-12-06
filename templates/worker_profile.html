@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}{{ worker.full_name }} — Worker Profile — SEWAMITRA{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div style="margin-bottom:18px;">
+      <a href="/workers" style="font-size:0.875rem; font-weight:600;">&larr; Back to All Workers</a>
+    </div>
+
+    <div class="grid-2" style="align-items:start;">
+      <!-- Left Column: Profile, Services & Reviews -->
+      <div style="display:flex; flex-direction:column; gap:24px;">
+        <div class="card">
+          <div class="worker-head">
+            <div class="avatar-box avatar-lg">
+              {% if worker.avatar_url %}
+                <img src="{{ worker.avatar_url }}" alt="{{ worker.full_name }}" referrerpolicy="no-referrer">
+              {% else %}
+                {{ worker.full_name[0] }}
+              {% endif %}
+            </div>
+            <div>
+              <h1 style="font-size:1.6rem;">{{ worker.full_name }}</h1>
+              <div class="meta-line" style="margin-top:4px;">
+                <strong>{{ worker.primary_category }}</strong>
+                <span>&middot;</span>
+                <span>{{ worker.area }}, {{ worker.city }}</span>
+                <span>&middot;</span>
+                <span>{{ worker.experience_years }} years experience</span>
+              </div>
+              <div class="meta-line" style="margin-top:8px;">
+                <span class="status-label {% if worker.verification_status == 'Verified' %}status-verified{% else %}status-warn{% endif %}">
+                  ID {{ worker.verification_status }}
+                </span>
+                <span class="status-label {% if worker.availability_status == 'Available' %}status-info{% else %}status-warn{% endif %}">
+                  {{ worker.availability_status }}
+                </span>
+                <span class="tabular-nums">{{ worker.avg_rating }} / 5 ({{ worker.total_reviews }} reviews)</span>
+              </div>
+            </div>
+          </div>
+
+          <p style="color:var(--ink-secondary);">{{ worker.bio }}</p>
+          <div class="meta-line" style="padding-top:12px; border-top:1px solid var(--border-hairline);">
+            <span><strong>Skills:</strong> {{ worker.skills }}</span>
+          </div>
+          <div class="meta-line" style="margin-top:8px;">
+            <span>Service Radius: {{ worker.service_radius_km }} km</span>
+            <span>&middot;</span>
+            <span>Completed Jobs: <strong class="tabular-nums">{{ worker.completed_jobs }}</strong></span>
+            <span>&middot;</span>
+            <a href="/messages?with={{ worker.user_id }}">Message Directly &rarr;</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 style="font-size:1.2rem; margin-bottom:12px;">Worker Service Rate Card</h2>
+          {% if (services | length) == 0 %}
+            <p style="color:var(--ink-muted);">Base hourly rate starts at <strong class="mono">₹{{ worker.hourly_rate | int }}/hr</strong>.</p>
+          {% else %}
+            {% for s in services %}
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--border-hairline);">
+                <div>
+                  <strong>{{ s.title }}</strong>
+                  <p style="font-size:0.85rem; color:var(--ink-secondary); margin:4px 0 0;">{{ s.description }}</p>
+                </div>
+                <div style="display:flex; align-items:center; gap:12px; flex-shrink:0;">
+                  <div style="text-align:right;">
+                    <strong class="mono" style="color:var(--green-primary);">₹{{ s.base_price | int }}</strong>
+                    <div style="font-size:0.78rem; color:var(--ink-muted);">{{ s.price_unit }}</div>
+                  </div>
+                  {% if current_user %}
+                    <button type="button" class="btn btn-outline btn-sm" data-pick-service="{{ s.id }}">Negotiate</button>
+                  {% else %}
+                    <button type="button"
+                            class="btn btn-outline btn-sm"
+                            data-open-negotiate
+                            data-worker-id="{{ worker.user_id }}"
+                            data-worker-name="{{ worker.full_name }}"
+                            data-service-id="{{ s.id }}"
+                            data-service-title="{{ s.title }}"
+                            data-base-price="{{ s.base_price | int }}">
+                      Negotiate
+                    </button>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          {% endif %}
+        </div>
+
+        <div class="card">
+          <h2 style="font-size:1.2rem; margin-bottom:12px;">Verified Customer Reviews</h2>
+          {% if (reviews | length) == 0 %}
+            <p style="color:var(--ink-muted);">No reviews recorded yet.</p>
+          {% else %}
+            {% for r in reviews %}
+              <div style="padding:12px 0; border-bottom:1px solid var(--border-hairline);">
+                <div class="meta-line" style="justify-content:space-between; margin-bottom:6px;">
+                  <strong>{{ r.reviewer_name }} ({{ r.reviewer_area }})</strong>
+                  <span class="status-label status-verified">{{ r.rating }} / 5</span>
+                </div>
+                <p style="font-size:0.9rem; margin:0 0 4px;">"{{ r.comment }}"</p>
+                <div style="font-size:0.78rem; color:var(--ink-muted);">Job: {{ r.service_title }}</div>
+              </div>
+            {% endfor %}
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Right Column: Book or Negotiate Price -->
+      <div class="card" style="position:sticky; top:88px;">
+        <h2 style="font-size:1.25rem; margin-bottom:6px;">Book or Negotiate Price</h2>
+        <p style="font-size:0.875rem; color:var(--ink-secondary); margin-bottom:16px;">
+          Accept {{ worker.full_name }}'s listed rate or propose your own fair offer to start transparent negotiation.
+        </p>
+
+        {% if current_user %}
+          <form action="/api/bookings" method="POST" data-ajax-form data-success-msg="Offer sent to {{ worker.full_name }}! Track replies in Bookings." data-redirect="/bookings">
+            <input type="hidden" name="worker_id" value="{{ worker.user_id }}">
+            <div class="form-group">
+              <label for="bk-srv">Select Service</label>
+              <select id="bk-srv" name="service_id" class="input">
+                {% for s in services %}
+                  <option value="{{ s.id }}" data-title="{{ s.title }}" data-base-price="{{ s.base_price | int }}">{{ s.title }} (Listed ₹{{ s.base_price | int }})</option>
+                {% endfor %}
+                <option value="" data-title="Custom {{ worker.primary_category }} Request" data-base-price="{{ worker.hourly_rate | int }}">Custom {{ worker.primary_category }} Request (₹{{ worker.hourly_rate | int }}/hr)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="bk-title">Job Title</label>
+              <input id="bk-title" name="service_title" class="input" required value="{% if (services | length) > 0 %}{{ services[0].title }}{% else %}{{ worker.primary_category }} Service{% endif %}">
+            </div>
+            <div class="form-group">
+              <label for="bk-desc">Work Details</label>
+              <textarea id="bk-desc" name="description" class="input" required placeholder="Explain the issue, room/equipment details, and any urgency."></textarea>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="bk-date">Preferred Date</label>
+                <input id="bk-date" name="scheduled_date" type="date" class="input" required value="2026-12-10">
+              </div>
+              <div class="form-group">
+                <label for="bk-time">Time Slot</label>
+                <select id="bk-time" name="scheduled_time" class="input">
+                  <option value="10:00 AM">10:00 AM</option>
+                  <option value="12:30 PM">12:30 PM</option>
+                  <option value="03:30 PM">03:30 PM</option>
+                  <option value="06:00 PM">06:00 PM</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <label for="bk-budget" style="margin:0;">Your Proposed Offer (₹)</label>
+                <span style="font-size:0.78rem; color:var(--ink-muted);">Listed: <strong id="wp-listed-rate" class="mono">₹{% if (services | length) > 0 %}{{ services[0].base_price | int }}{% else %}{{ worker.hourly_rate | int }}{% endif %}</strong></span>
+              </div>
+              <div class="nego-presets" style="margin:4px 0 6px;">
+                <button type="button" class="nego-preset-btn" data-wp-pct="-15">-15%</button>
+                <button type="button" class="nego-preset-btn" data-wp-pct="-10">-10%</button>
+                <button type="button" class="nego-preset-btn" data-wp-pct="-5">-5%</button>
+                <button type="button" class="nego-preset-btn active" data-wp-pct="0">Listed Rate</button>
+              </div>
+              <input id="bk-budget" name="proposed_budget" type="number" min="50" class="input mono" required
+                     data-default-base="{% if (services | length) > 0 %}{{ services[0].base_price | int }}{% else %}{{ worker.hourly_rate | int }}{% endif %}"
+                     value="{% if (services | length) > 0 %}{{ services[0].base_price | int }}{% else %}{{ worker.hourly_rate | int }}{% endif %}">
+              <div id="wp-nego-diff" class="nego-diff-line">Matches listed rate</div>
+            </div>
+            <div class="form-group">
+              <label for="bk-nego-note">Price Negotiation Note (optional)</label>
+              <input id="bk-nego-note" name="negotiation_note" class="input" placeholder="e.g. Parts already available at home, simple inspection">
+            </div>
+            <div class="form-group">
+              <label for="bk-addr">Service Address</label>
+              <input id="bk-addr" name="address" class="input" required value="{{ current_user.area }}, {{ current_user.city }}">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Send Offer &amp; Request Quote</button>
+          </form>
+        {% else %}
+          <div class="card" style="background:var(--bg-subtle);">
+            <p style="font-size:0.9rem; color:var(--ink-secondary);">Preview a fair price or sign in as a Customer to send a booking request and negotiate directly with {{ worker.full_name }}.</p>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <a href="/login?next=/worker/{{ worker.user_id }}" class="btn btn-primary" style="width:100%;">Sign In to Request or Negotiate</a>
+              <button type="button"
+                      class="btn btn-outline"
+                      style="width:100%;"
+                      data-open-negotiate
+                      data-worker-id="{{ worker.user_id }}"
+                      data-worker-name="{{ worker.full_name }}"
+                      data-service-id="{% if (services | length) > 0 %}{{ services[0].id }}{% endif %}"
+                      data-service-title="{% if (services | length) > 0 %}{{ services[0].title }}{% else %}{{ worker.primary_category }} Service{% endif %}"
+                      data-base-price="{% if (services | length) > 0 %}{{ services[0].base_price | int }}{% else %}{{ worker.hourly_rate | int }}{% endif %}">
+                Preview Price Negotiation Calculator
+              </button>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}Worker Dashboard — SEWAMITRA{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="workspace-layout">
+    <aside class="sidebar-nav" aria-label="Worker Workspace">
+      <div style="margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--border-hairline);">
+        <strong style="display:block;">{{ current_user.full_name }}</strong>
+        <span style="font-size:0.8rem; color:var(--ink-muted);">{{ worker_profile.primary_category if worker_profile else 'Worker' }} &middot; {{ current_user.area }}</span>
+      </div>
+      <a href="/dashboard/worker" class="sidebar-link active">Worker Hub</a>
+      <a href="/bookings" class="sidebar-link">Job Requests &amp; Quotes</a>
+      <a href="/community" class="sidebar-link">Community Group Jobs</a>
+      <a href="/messages" class="sidebar-link">Customer Messages</a>
+      <a href="/wallet" class="sidebar-link">Earnings &amp; Wallet</a>
+      <a href="/reviews" class="sidebar-link">Customer Reviews</a>
+      <a href="/businesses" class="sidebar-link">Supply &amp; Tool Shops</a>
+    </aside>
+
+    <div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-bottom:24px;">
+        <div>
+          <h1 style="font-size:1.65rem;">Independent Worker Dashboard</h1>
+          <div class="meta-line" style="margin-top:4px;">
+            <span class="status-label {% if worker_profile and worker_profile.verification_status == 'Verified' %}status-verified{% else %}status-warn{% endif %}">
+              ID: {{ worker_profile.verification_status if worker_profile else 'Pending' }}
+            </span>
+            <span>&middot;</span>
+            <span>Rating: {{ worker_profile.avg_rating if worker_profile else 0 }} / 5 ({{ worker_profile.total_reviews if worker_profile else 0 }})</span>
+          </div>
+        </div>
+
+        <div class="segmented-tabs" aria-label="Availability Status">
+          <button type="button" data-availability-btn="Available" class="segmented-tab {% if worker_profile and worker_profile.availability_status == 'Available' %}active{% endif %}">Available</button>
+          <button type="button" data-availability-btn="Busy" class="segmented-tab {% if worker_profile and worker_profile.availability_status == 'Busy' %}active{% endif %}">Busy</button>
+          <button type="button" data-availability-btn="Offline" class="segmented-tab {% if worker_profile and worker_profile.availability_status == 'Offline' %}active{% endif %}">Offline</button>
+        </div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:28px;">
+        <div class="card kpi-card">
+          <div class="kpi-label">Available Earnings</div>
+          <strong class="kpi-value mono" style="color:var(--green-primary);">₹{{ wallet.balance | int if wallet else 0 }}</strong>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Completed Jobs</div>
+          <strong class="kpi-value tabular-nums">{{ worker_profile.completed_jobs if worker_profile else 0 }}</strong>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Published Services</div>
+          <strong class="kpi-value tabular-nums">{{ services | length }}</strong>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Job Requests</div>
+          <strong class="kpi-value tabular-nums">{{ bookings | length }}</strong>
+        </div>
+      </div>
+
+      <!-- Incoming Job Requests -->
+      <h2 style="font-size:1.25rem; margin-bottom:12px;">Incoming &amp; Active Jobs</h2>
+      <div class="table-wrap" style="margin-bottom:28px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Customer &amp; Area</th>
+              <th>Requested Work</th>
+              <th>Schedule</th>
+              <th class="text-right">Offer / Agreed</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if (bookings | length) == 0 %}
+              <tr><td colspan="7" style="color:var(--ink-muted);">No job requests yet. Keep your services and availability updated.</td></tr>
+            {% else %}
+              {% for b in bookings %}
+                <tr>
+                  <td class="mono">{{ b.booking_code }}</td>
+                  <td>{{ b.customer_name }}<br><span style="font-size:0.8rem; color:var(--ink-muted);">{{ b.customer_area }}</span></td>
+                  <td><strong>{{ b.service_title }}</strong></td>
+                  <td>{{ b.scheduled_date }} &middot; {{ b.scheduled_time }}</td>
+                  <td class="text-right mono">₹{{ (b.agreed_price or b.proposed_budget) | int }}</td>
+                  <td><span class="status-label status-info">{{ b.status }}</span></td>
+                  <td>
+                    {% if b.status in ['Requested', 'Quoted', 'Negotiating'] %}
+                      <a href="/bookings?id={{ b.id }}" class="btn btn-primary btn-sm">Counter / Accept</a>
+                    {% else %}
+                      <a href="/bookings?id={{ b.id }}" class="btn btn-outline btn-sm">Update</a>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2">
+        <!-- Manage Independent Services & Prices -->
+        <div class="card">
+          <h2 style="font-size:1.15rem; margin-bottom:12px;">My Services &amp; Individual Prices</h2>
+          <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:18px;">
+            {% for s in services %}
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--border-hairline);">
+                <div>
+                  <strong>{{ s.title }}</strong>
+                  <div class="meta-line">
+                    <span class="mono" style="color:var(--green-primary); font-weight:600;">₹{{ s.base_price | int }} {{ s.price_unit }}</span>
+                    <span>&middot;</span>
+                    <span>{{ s.estimated_duration }}</span>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm"
+                        data-action-url="/api/worker/services/{{ s.id }}/delete"
+                        data-action-payload="{}"
+                        data-success-msg="Service removed.">Remove</button>
+              </div>
+            {% endfor %}
+          </div>
+
+          <h3 style="font-size:1rem; margin-bottom:10px;">Add New Service</h3>
+          <form action="/api/worker/services" method="POST" data-ajax-form data-success-msg="Service added to your profile.">
+            <div class="form-group">
+              <label for="srv-title">Service Title</label>
+              <input id="srv-title" name="title" class="input" required placeholder="e.g. Ceiling Fan Capacitor & Bearing Fix">
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="srv-cat">Category</label>
+                <select id="srv-cat" name="category" class="input">
+                  {% for c in categories %}
+                    <option value="{{ c.name }}">{{ c.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="srv-price">Base Price (₹)</label>
+                <input id="srv-price" name="base_price" type="number" min="50" required value="350" class="input">
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="srv-unit">Unit</label>
+                <input id="srv-unit" name="price_unit" class="input" value="per visit">
+              </div>
+              <div class="form-group">
+                <label for="srv-dur">Est. Duration</label>
+                <input id="srv-dur" name="estimated_duration" class="input" value="1-2 hrs">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="srv-desc">Description</label>
+              <input id="srv-desc" name="description" class="input" placeholder="Scope included in base rate">
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Publish Service</button>
+          </form>
+        </div>
+
+        <!-- ID Verification Documents -->
+        <div class="card">
+          <h2 style="font-size:1.15rem; margin-bottom:8px;">ID Verification Documents</h2>
+          <p style="font-size:0.875rem; color:var(--ink-secondary); margin-bottom:14px;">
+            Submit your Aadhaar, Driving License, or Trade Certificate for cooperative verification.
+          </p>
+
+          {% for d in docs %}
+            <div style="padding:10px 0; border-bottom:1px solid var(--border-hairline); margin-bottom:8px;">
+              <div class="meta-line" style="justify-content:space-between;">
+                <strong>{{ d.doc_type }} ({{ d.doc_number_masked }})</strong>
+                <span class="status-label {% if d.status == 'Verified' %}status-verified{% elif d.status == 'Rejected' %}status-danger{% else %}status-warn{% endif %}">{{ d.status }}</span>
+              </div>
+              {% if d.reviewer_note %}
+                <div style="font-size:0.8rem; color:var(--ink-muted); margin-top:4px;">Note: {{ d.reviewer_note }}</div>
+              {% endif %}
+            </div>
+          {% endfor %}
+
+          <form action="/api/worker/verification" method="POST" enctype="multipart/form-data" data-ajax-form data-success-msg="Verification document submitted for review." style="margin-top:14px;">
+            <div class="form-group">
+              <label for="doc-type">Document Type</label>
+              <select id="doc-type" name="doc_type" class="input">
+                <option value="Aadhaar Card">Aadhaar Card</option>
+                <option value="Government Wireman / Trade License">Trade / Skill License</option>
+                <option value="Driving License">Driving License</option>
+                <option value="PAN / Voter ID">PAN / Voter ID</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="doc-num">ID Number (last 4 digits stored)</label>
+              <input id="doc-num" name="doc_number" class="input" required minlength="4" placeholder="Enter ID number">
+            </div>
+            <div class="form-group">
+              <label for="doc-file">Upload Photo / PDF (optional in demo)</label>
+              <input id="doc-file" name="document" type="file" accept=".png,.jpg,.jpeg,.webp,.pdf" class="input">
+            </div>
+            <button type="submit" class="btn btn-blue btn-sm">Submit for Verification</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

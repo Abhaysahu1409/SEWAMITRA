@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Community Registration — SEWAMITRA{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:780px;">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+        <div>
+          <div class="hero-kicker" style="margin-bottom:4px;">Societies, Schools &amp; Organizations</div>
+          <h1 style="font-size:1.6rem;">Community Account Registration</h1>
+        </div>
+        <a href="/login" class="btn btn-outline btn-sm">Sign In</a>
+      </div>
+
+      <p style="color:var(--ink-secondary); margin-bottom:20px;">
+        Post group projects requiring multiple local workers, review worker applications, assign teams, and monitor completion progress.
+      </p>
+
+      <form action="/register/community" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="c-org">Organization / Society Name</label>
+            <input id="c-org" name="organization_name" class="input" required placeholder="e.g. Silver Oak Co-op Housing Society">
+          </div>
+          <div class="form-group">
+            <label for="c-type">Organization Type</label>
+            <select id="c-type" name="organization_type" class="input">
+              <option value="Housing Society">Housing Society / RWA</option>
+              <option value="School / Campus">School / College Campus</option>
+              <option value="NGO / Civic Group">NGO / Civic Trust</option>
+              <option value="Local Commercial Complex">Commercial Complex</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="c-coord">Coordinator Full Name</label>
+            <input id="c-coord" name="full_name" class="input" required placeholder="e.g. Meera Gokhale">
+          </div>
+          <div class="form-group">
+            <label for="c-phone">Coordinator Phone</label>
+            <input id="c-phone" name="phone" class="input" required placeholder="+91 98811 00000">
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="c-email">Official Email</label>
+            <input id="c-email" name="email" type="email" class="input" required placeholder="secretary@silveroak.in">
+          </div>
+          <div class="form-group">
+            <label for="c-pass">Password (min 6 chars)</label>
+            <input id="c-pass" name="password" type="password" class="input" required minlength="6">
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="c-city">City</label>
+            <input id="c-city" name="city" class="input" value="Pune" required>
+          </div>
+          <div class="form-group">
+            <label for="c-area">Locality / Area</label>
+            <input id="c-area" name="area" class="input" required placeholder="Baner">
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="c-members">Household / Member Count</label>
+            <input id="c-members" name="member_count" type="number" min="5" value="120" class="input">
+          </div>
+          <div class="form-group">
+            <label for="c-reg">Registration No. (optional)</label>
+            <input id="c-reg" name="registration_no" class="input" placeholder="MH/PUN/HSG/...">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="c-addr">Campus / Society Address</label>
+          <input id="c-addr" name="address" class="input" required placeholder="Full society address">
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">Create Community Account</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

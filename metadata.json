@@ -1,0 +1,8 @@
+{
+  "name": "SEWAMITRA",
+  "description": "SEWAMITRA — Cooperative Gig Services Platform connecting households, independent local workers, housing communities, and local businesses.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

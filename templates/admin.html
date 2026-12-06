@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Coordinator Dashboard — SEWAMITRA{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:24px;">
+      <div>
+        <div class="hero-kicker">Cooperative Governance</div>
+        <h1 class="section-title">Admin Dashboard</h1>
+        <p class="section-desc">Verify worker identity documents, resolve complaints &amp; SOS alerts, and oversee cooperative activity.</p>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:32px;">
+      <div class="card kpi-card">
+        <div class="kpi-label">Total Accounts</div>
+        <strong class="kpi-value tabular-nums">{{ stats.users }}</strong>
+      </div>
+      <div class="card kpi-card">
+        <div class="kpi-label">Independent Workers</div>
+        <strong class="kpi-value tabular-nums">{{ stats.workers }}</strong>
+      </div>
+      <div class="card kpi-card">
+        <div class="kpi-label">Pending ID Reviews</div>
+        <strong class="kpi-value tabular-nums" style="color:var(--amber-text);">{{ stats.pending_docs }}</strong>
+      </div>
+      <div class="card kpi-card">
+        <div class="kpi-label">Open Complaints / SOS</div>
+        <strong class="kpi-value tabular-nums" style="color:var(--red-text);">{{ stats.open_complaints }}</strong>
+      </div>
+    </div>
+
+    <!-- Worker ID Verification Queue -->
+    <h2 style="font-size:1.25rem; margin-bottom:12px;">Worker ID Verification Queue</h2>
+    <div class="table-wrap" style="margin-bottom:36px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Worker</th>
+            <th>Category &amp; Area</th>
+            <th>Document</th>
+            <th>Status</th>
+            <th>Reviewer Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for v in verification_queue %}
+            <tr>
+              <td><strong>{{ v.full_name }}</strong><br><span style="font-size:0.8rem; color:var(--ink-muted);">{{ v.email }}</span></td>
+              <td>{{ v.primary_category }} &middot; {{ v.area }}</td>
+              <td>{{ v.doc_type }} (<span class="mono">{{ v.doc_number_masked }}</span>)</td>
+              <td><span class="status-label {% if v.status == 'Verified' %}status-verified{% elif v.status == 'Rejected' %}status-danger{% else %}status-warn{% endif %}">{{ v.status }}</span></td>
+              <td>
+                <div style="display:flex; gap:8px;">
+                  <button type="button" class="btn btn-primary btn-sm"
+                          data-action-url="/api/admin/verify-worker"
+                          data-action-payload='{"doc_id": {{ v.id }}, "decision": "Verified", "note": "Verified by Cooperative Admin"}'
+                          data-success-msg="Worker marked Verified.">
+                    Approve
+                  </button>
+                  <button type="button" class="btn btn-outline btn-sm"
+                          data-action-url="/api/admin/verify-worker"
+                          data-action-payload='{"doc_id": {{ v.id }}, "decision": "Rejected", "note": "Document unclear, please re-upload."}'
+                          data-success-msg="Document rejected.">
+                    Reject
+                  </button>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Complaints & SOS Queue -->
+    <h2 style="font-size:1.25rem; margin-bottom:12px;">Complaints &amp; Safety SOS Desk</h2>
+    <div class="table-wrap" style="margin-bottom:36px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Ticket</th>
+            <th>Reporter</th>
+            <th>Subject &amp; Description</th>
+            <th>Severity</th>
+            <th>Status</th>
+            <th>Resolve</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in complaints %}
+            <tr>
+              <td class="mono">{{ c.ticket_code }}</td>
+              <td>{{ c.reporter_name }}<br><span style="font-size:0.8rem; color:var(--ink-muted);">{{ c.reporter_role }}</span></td>
+              <td><strong>{{ c.subject }}</strong><br><span style="font-size:0.8rem; color:var(--ink-secondary);">{{ c.description }}</span></td>
+              <td><span class="status-label {% if c.severity == 'SOS' %}status-danger{% elif c.severity == 'Urgent' %}status-warn{% else %}status-info{% endif %}">{{ c.severity }}</span></td>
+              <td><span class="status-label {% if c.status == 'Resolved' %}status-verified{% else %}status-warn{% endif %}">{{ c.status }}</span></td>
+              <td>
+                <form action="/api/admin/resolve-complaint" method="POST" data-ajax-form data-success-msg="Ticket updated!" style="display:flex; gap:6px; align-items:center;">
+                  <input type="hidden" name="complaint_id" value="{{ c.id }}">
+                  <input type="hidden" name="status" value="Resolved">
+                  <input name="resolution_note" class="input" style="min-height:34px; width:170px;" placeholder="Resolution summary" value="{{ c.resolution_note or 'Reviewed and resolved.' }}">
+                  <button type="submit" class="btn btn-primary btn-sm">Resolve</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Recent Users -->
+    <h2 style="font-size:1.25rem; margin-bottom:12px;">Registered Platform Accounts</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Location</th>
+            <th>Joined</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users_list %}
+            <tr>
+              <td class="mono">#{{ u.id }}</td>
+              <td><strong>{{ u.full_name }}</strong></td>
+              <td class="mono" style="font-size:0.8rem;">{{ u.email }}</td>
+              <td>{{ u.role }}</td>
+              <td>{{ u.area }}, {{ u.city }}</td>
+              <td class="mono" style="font-size:0.8rem;">{{ u.created_at }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

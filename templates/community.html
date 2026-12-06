@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Community Projects — SEWAMITRA{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="hero-kicker">Group Bookings &amp; Civic Maintenance</div>
+        <h1 class="section-title">Community &amp; Housing Society Projects</h1>
+        <p class="section-desc">Societies, schools, and local organizations recruit multiple independent workers together and track project milestones.</p>
+      </div>
+      {% if not current_user %}
+        <a href="/register/community" class="btn btn-primary">Register Community</a>
+      {% endif %}
+    </div>
+
+    {% if current_user and current_user.role in ['community', 'admin'] %}
+      <div class="card" style="margin-bottom:32px; background:var(--bg-subtle);">
+        <h2 style="font-size:1.2rem; margin-bottom:12px;">Post a Multi-Worker Group Project</h2>
+        <form action="/api/community/jobs" method="POST" data-ajax-form data-success-msg="Community project published!">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="cj-title">Project Title</label>
+              <input id="cj-title" name="title" class="input" required placeholder="e.g. Basement Parking LED Retrofit & Drainage Desilting">
+            </div>
+            <div class="form-group">
+              <label for="cj-cat">Primary Category</label>
+              <select id="cj-cat" name="category" class="input">
+                {% for c in categories %}
+                  <option value="{{ c.name }}">{{ c.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="cj-desc">Scope of Work</label>
+            <textarea id="cj-desc" name="description" class="input" required placeholder="Describe tasks, blocks/wings covered, and safety requirements."></textarea>
+          </div>
+          <div class="grid-4" style="gap:12px;">
+            <div class="form-group">
+              <label for="cj-loc">Location</label>
+              <input id="cj-loc" name="location" class="input" required value="{{ my_community_profile.address if my_community_profile else 'Baner, Pune' }}">
+            </div>
+            <div class="form-group">
+              <label for="cj-wn">Workers Needed</label>
+              <input id="cj-wn" name="workers_needed" type="number" min="1" value="3" class="input" required>
+            </div>
+            <div class="form-group">
+              <label for="cj-bud">Total Budget (₹)</label>
+              <input id="cj-bud" name="budget_total" type="number" min="500" value="12000" class="input" required>
+            </div>
+            <div class="form-group">
+              <label for="cj-dl">Target Date</label>
+              <input id="cj-dl" name="deadline_date" type="date" value="2026-12-25" class="input" required>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Publish Group Project</button>
+        </form>
+      </div>
+    {% endif %}
+
+    <div style="display:flex; flex-direction:column; gap:24px;">
+      {% for job in jobs %}
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:start; flex-wrap:wrap; gap:12px; margin-bottom:10px;">
+            <div>
+              <div class="meta-line">
+                <strong style="color:var(--blue-primary);">{{ job.organization_name }}</strong>
+                <span>&middot;</span>
+                <span>{{ job.organization_type }}</span>
+                <span>&middot;</span>
+                <span>{{ job.location }}</span>
+              </div>
+              <h2 style="font-size:1.3rem; margin-top:4px;">{{ job.title }}</h2>
+            </div>
+            <div style="text-align:right;">
+              <span class="status-label {% if job.status == 'Completed' %}status-verified{% else %}status-info{% endif %}">{{ job.status }}</span>
+              <div class="mono" style="font-size:1.15rem; font-weight:700; color:var(--green-primary); margin-top:4px;">₹{{ job.budget_total | int }}</div>
+            </div>
+          </div>
+
+          <p style="color:var(--ink-secondary);">{{ job.description }}</p>
+
+          <div class="meta-line" style="justify-content:space-between; margin-bottom:8px;">
+            <span>Workers Assigned: <strong class="tabular-nums">{{ job.workers_assigned }} / {{ job.workers_needed }}</strong> &middot; Category: {{ job.category }} &middot; Deadline: {{ job.deadline_date }}</span>
+            <strong class="mono">{{ job.progress_percent }}% Complete</strong>
+          </div>
+          <div class="progress-track" style="margin-bottom:16px;">
+            <div class="progress-fill" style="width:{{ job.progress_percent }}%;"></div>
+          </div>
+
+          <!-- Assigned & Applied Workers -->
+          {% set job_assigns = assignments_by_job[job.id] or [] %}
+          {% if (job_assigns | length) > 0 %}
+            <div style="padding-top:12px; border-top:1px solid var(--border-hairline); margin-bottom:14px;">
+              <strong style="font-size:0.85rem; display:block; margin-bottom:8px;">Participating Workers ({{ job_assigns | length }})</strong>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                {% for a in job_assigns %}
+                  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:8px 12px; background:var(--bg-subtle); border-radius:6px;">
+                    <div>
+                      <strong>{{ a.worker_name }}</strong>
+                      <span style="font-size:0.8rem; color:var(--ink-muted);"> &middot; {{ a.primary_category or job.category }} &middot; Quote <span class="mono">₹{{ a.proposed_rate | int }}</span></span>
+                      <div style="font-size:0.8rem; color:var(--ink-secondary);">{{ a.note }}</div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                      <span class="status-label {% if a.status == 'Assigned' %}status-verified{% else %}status-warn{% endif %}">{{ a.status }}</span>
+                      {% if current_user and (current_user.id == job.community_id or current_user.role == 'admin') and a.status == 'Applied' %}
+                        <button type="button" class="btn btn-primary btn-sm"
+                                data-action-url="/api/community/assignments/{{ a.id }}/assign"
+                                data-action-payload="{}"
+                                data-success-msg="Worker assigned to project!">
+                          Assign Worker
+                        </button>
+                      {% endif %}
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+            {% if current_user and current_user.role == 'worker' %}
+              <form action="/api/community/jobs/{{ job.id }}/apply" method="POST" data-ajax-form data-success-msg="Application submitted to {{ job.organization_name }}!" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <input name="proposed_rate" type="number" min="500" value="3500" class="input" style="width:130px;" aria-label="Proposed rate">
+                <input name="note" class="input" style="width:240px;" placeholder="Your availability & team note" required>
+                <button type="submit" class="btn btn-blue btn-sm">Apply for Group Project</button>
+              </form>
+            {% endif %}
+
+            {% if current_user and (current_user.id == job.community_id or current_user.role == 'admin') %}
+              <form action="/api/community/jobs/{{ job.id }}/progress" method="POST" data-ajax-form data-success-msg="Project progress updated!" style="display:flex; gap:8px; align-items:center;">
+                <label for="prog-{{ job.id }}" style="font-size:0.825rem; font-weight:600;">Progress %</label>
+                <input id="prog-{{ job.id }}" name="progress_percent" type="number" min="0" max="100" value="{{ job.progress_percent }}" class="input" style="width:90px;">
+                <button type="submit" class="btn btn-outline btn-sm">Update Progress</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

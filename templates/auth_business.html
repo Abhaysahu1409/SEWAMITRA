@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Local Business Registration — SEWAMITRA{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:780px;">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+        <div>
+          <div class="hero-kicker" style="margin-bottom:4px;">Local Supply &amp; Tool Partners</div>
+          <h1 style="font-size:1.6rem;">Local Business Registration</h1>
+        </div>
+        <a href="/login" class="btn btn-outline btn-sm">Sign In</a>
+      </div>
+
+      <p style="color:var(--ink-secondary); margin-bottom:20px;">
+        List your neighbourhood hardware, electrical, plumbing, paint, or tool-rental store to connect directly with local workers and homeowners.
+      </p>
+
+      <form action="/register/business" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="b-name">Shop / Business Name</label>
+            <input id="b-name" name="business_name" class="input" required placeholder="e.g. Omkar Hardware & Electricals">
+          </div>
+          <div class="form-group">
+            <label for="b-cat">Business Category</label>
+            <select id="b-cat" name="category" class="input">
+              <option value="Electrical & Hardware">Electrical &amp; Hardware</option>
+              <option value="Plumbing Supplies">Plumbing Supplies</option>
+              <option value="Paints & Woodwork">Paints &amp; Woodwork</option>
+              <option value="Equipment & Tool Rental">Equipment &amp; Tool Rental</option>
+              <option value="Cleaning & Garden Supplies">Cleaning &amp; Garden Supplies</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="b-email">Business Email</label>
+            <input id="b-email" name="email" type="email" class="input" required placeholder="contact@omkarhardware.in">
+          </div>
+          <div class="form-group">
+            <label for="b-phone">Shop Phone / WhatsApp</label>
+            <input id="b-phone" name="phone" class="input" required placeholder="+91 99220 11223">
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="b-city">City</label>
+            <input id="b-city" name="city" class="input" value="Pune" required>
+          </div>
+          <div class="form-group">
+            <label for="b-area">Area / Market</label>
+            <input id="b-area" name="area" class="input" required placeholder="Kothrud">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="b-addr">Shop Address</label>
+          <input id="b-addr" name="address" class="input" required placeholder="Shop 8, Main Road, Kothrud, Pune">
+        </div>
+
+        <div class="form-group">
+          <label for="b-products">Products &amp; Services Offered</label>
+          <input id="b-products" name="products_services" class="input" required placeholder="e.g. Copper wiring, MCB boxes, Drill bit sets, Tool rentals">
+        </div>
+
+        <div class="form-group">
+          <label for="b-desc">Business Description</label>
+          <textarea id="b-desc" name="description" class="input" placeholder="Highlight contractor discounts, delivery availability, or genuine brand inventory."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="b-pass">Password (min 6 chars)</label>
+          <input id="b-pass" name="password" type="password" class="input" required minlength="6">
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">Register Local Business</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

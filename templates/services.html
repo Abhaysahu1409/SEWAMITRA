@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Service Categories — SEWAMITRA{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="hero-kicker">Transparent Service Directory</div>
+        <h1 class="section-title">All Household &amp; Community Service Categories</h1>
+        <p class="section-desc">Independent local artisans publish clear base rates across 10 core service categories.</p>
+      </div>
+      <a href="/workers" class="btn btn-primary">Filter Workers</a>
+    </div>
+
+    <div class="grid-5" style="margin-bottom:48px;">
+      {% for cat in categories %}
+        <a href="/workers?category={{ cat.slug }}" class="category-card">
+          <div>
+            <div class="icon-tile {% if loop.index % 2 == 1 %}icon-tile-green{% else %}icon-tile-blue{% endif %}">
+              {% if cat.name == 'Electrician' %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              {% elif cat.name == 'Plumber' %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+              {% elif cat.name == 'Carpenter' %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 12-8.5 8.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L12 9"/><path d="M17.64 15 22 10.64"/><path d="m20.91 11.7-1.25-1.25c-.6-.6-.93-1.4-.93-2.25v-.86L16.01 4.6a5.56 5.56 0 0 0-3.94-1.64H9l.92.82A6.18 6.18 0 0 1 12 8.4v1.56l2 2h2.47l2.26 1.91"/></svg>
+              {% elif cat.name == 'Painter' %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/></svg>
+              {% elif cat.name == 'House Cleaning' %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M7 6v14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V6"/><path d="M10 6V4a2 2 0 0 1 2-2v0a2 2 0 0 1 2 2v2"/></svg>
+              {% elif cat.name == 'Appliance Repair' %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="16" height="20" x="4" y="2" rx="2"/><circle cx="12" cy="14" r="4"/><path d="M8 6h.01"/><path d="M12 6h.01"/></svg>
+              {% elif cat.name == 'Gardening' %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+              {% elif cat.name == 'Home Maintenance' %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              {% elif cat.name == 'Driver' %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2"/><path d="M12 14v8"/><path d="M10.2 11 4 7"/><path d="M13.8 11 20 7"/></svg>
+              {% else %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+              {% endif %}
+            </div>
+            <div class="category-title">{{ cat.name }}</div>
+            <p class="category-meta" style="margin-top:4px;">{{ cat.tagline }}</p>
+          </div>
+          <div class="meta-line" style="justify-content:space-between; padding-top:10px; border-top:1px solid var(--border-hairline);">
+            <span class="mono" style="color:var(--green-primary); font-weight:700;">{{ cat.avg_rate }}</span>
+            <span>{{ counts[cat.name] or 0 }} listed</span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+
+    <h2 style="font-size:1.5rem; margin-bottom:20px;">Published Worker Services</h2>
+    <div class="grid-3">
+      {% for s in services %}
+        <div class="card card-hover" style="display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+          <div>
+            <div class="card-media">
+              {% if s.category == 'Electrician' %}
+                <img src="/src/assets/images/service_electrical_repair_1796480318700.jpg" alt="{{ s.title }}" referrerpolicy="no-referrer">
+              {% elif s.category == 'Plumber' %}
+                <img src="/src/assets/images/service_plumbing_repair_1796480320338.jpg" alt="{{ s.title }}" referrerpolicy="no-referrer">
+              {% elif s.category == 'Carpenter' %}
+                <img src="/src/assets/images/service_carpentry_woodwork_1796480319193.jpg" alt="{{ s.title }}" referrerpolicy="no-referrer">
+              {% elif s.category == 'House Cleaning' %}
+                <img src="/src/assets/images/worker_cleaning_specialist_1796480317255.jpg" alt="{{ s.title }}" referrerpolicy="no-referrer">
+              {% elif s.category == 'Appliance Repair' or s.category == 'Home Maintenance' %}
+                <img src="/src/assets/images/business_hardware_store_1796480319239.jpg" alt="{{ s.title }}" referrerpolicy="no-referrer">
+              {% else %}
+                <img src="/src/assets/images/community_society_project_1796478973441.jpg" alt="{{ s.title }}" referrerpolicy="no-referrer">
+              {% endif %}
+            </div>
+            <div class="meta-line" style="justify-content:space-between; margin-bottom:8px;">
+              <strong style="color:var(--blue-primary);">{{ s.category }}</strong>
+              <span class="rating-inline tabular-nums">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                {{ s.avg_rating }}
+              </span>
+            </div>
+            <h3 style="font-size:1.08rem; margin-bottom:6px;">{{ s.title }}</h3>
+            <p style="font-size:0.875rem; color:var(--ink-secondary); margin:0 0 10px;">{{ s.description }}</p>
+            <div class="meta-line">
+              <span>{{ s.area }}, {{ s.city }}</span>
+              <span>&middot;</span>
+              <span>{{ s.estimated_duration }}</span>
+              <span>&middot;</span>
+              <span>By <strong style="color:var(--ink-primary);">{{ s.worker_name }}</strong></span>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding-top:12px; border-top:1px solid var(--border-hairline);">
+            <div>
+              <strong class="mono" style="font-size:1.08rem; color:var(--green-primary);">₹{{ s.base_price | int }}</strong>
+              <span style="font-size:0.78rem; color:var(--ink-muted);">{{ s.price_unit }}</span>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="button"
+                      class="btn btn-outline btn-sm"
+                      data-open-negotiate
+                      data-worker-id="{{ s.worker_id }}"
+                      data-worker-name="{{ s.worker_name }}"
+                      data-service-id="{{ s.id }}"
+                      data-service-title="{{ s.title }}"
+                      data-base-price="{{ s.base_price | int }}">
+                Negotiate Price
+              </button>
+              <a href="/worker/{{ s.worker_id }}" class="btn btn-primary btn-sm">Book</a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

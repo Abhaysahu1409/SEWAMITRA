@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Find Local Workers — SEWAMITRA{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div style="margin-bottom:28px;">
+      <div class="hero-kicker">Location-Based Discovery</div>
+      <h1 class="section-title">Find Independent Local Workers</h1>
+      <p class="section-desc">Search verified electricians, plumbers, carpenters, cleaners, and household specialists near you.</p>
+    </div>
+
+    <form action="/workers" method="GET" class="card" style="margin-bottom:32px; background:var(--bg-subtle);">
+      <div class="grid-4" style="gap:12px; align-items:end;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="f-q">Skill or Name</label>
+          <input id="f-q" name="q" class="input" value="{{ filters.q or '' }}" placeholder="e.g. MCB, Leak, AC">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="f-cat">Category</label>
+          <select id="f-cat" name="category" class="input">
+            <option value="">All Categories</option>
+            {% for c in categories %}
+              <option value="{{ c.name }}" {% if filters.category == c.name %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="f-loc">Area or City</label>
+          <input id="f-loc" name="location" class="input" value="{{ filters.location or '' }}" placeholder="e.g. Kothrud, Baner">
+        </div>
+        <div style="display:flex; gap:8px;">
+          <select name="availability" class="input" aria-label="Availability">
+            <option value="">Any Status</option>
+            <option value="Available" {% if filters.availability == 'Available' %}selected{% endif %}>Available</option>
+            <option value="Busy" {% if filters.availability == 'Busy' %}selected{% endif %}>Busy</option>
+          </select>
+          <button type="submit" class="btn btn-primary">Filter</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="meta-line" style="margin-bottom:18px;">
+      <strong class="tabular-nums">{{ workers | length }} workers found</strong>
+      {% if filters.category %}<span>&middot;</span><span>Category: {{ filters.category }}</span>{% endif %}
+      {% if filters.location %}<span>&middot;</span><span>Location: {{ filters.location }}</span>{% endif %}
+      {% if filters.q or filters.category or filters.location or filters.availability %}
+        <span>&middot;</span><a href="/workers">Clear Filters</a>
+      {% endif %}
+    </div>
+
+    {% if (workers | length) == 0 %}
+      <div class="card empty-state">
+        <div class="icon-tile icon-tile-blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </div>
+        <h3>No matching workers found</h3>
+        <p>Try clearing your area or category filter to view all nearby cooperative workers.</p>
+        <a href="/workers" class="btn btn-primary btn-sm">Reset Search</a>
+      </div>
+    {% else %}
+      <div class="grid-3">
+        {% for w in workers %}
+          <div class="card card-hover" style="display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+            <div>
+              <div class="worker-head">
+                <div class="avatar-box">
+                  {% if w.avatar_url %}
+                    <img src="{{ w.avatar_url }}" alt="{{ w.full_name }}" referrerpolicy="no-referrer">
+                  {% else %}
+                    {{ w.full_name[0] }}
+                  {% endif %}
+                </div>
+                <div style="min-width:0;">
+                  <h2 style="font-size:1.08rem;">{{ w.full_name }}</h2>
+                  <div class="meta-line">
+                    <span>{{ w.primary_category }}</span>
+                    <span>&middot;</span>
+                    <span>{{ w.area }}, {{ w.city }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="meta-line" style="margin-bottom:10px;">
+                <span class="status-label {% if w.verification_status == 'Verified' %}status-verified{% else %}status-warn{% endif %}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                  {{ w.verification_status }}
+                </span>
+                <span class="status-label {% if w.availability_status == 'Available' %}status-info{% else %}status-warn{% endif %}">
+                  {{ w.availability_status }}
+                </span>
+                <span>{{ w.experience_years }} yrs exp</span>
+              </div>
+
+              <p style="font-size:0.875rem; color:var(--ink-secondary); margin-bottom:8px;">{{ w.bio }}</p>
+              <div style="font-size:0.8125rem; color:var(--ink-muted);"><strong>Skills:</strong> {{ w.skills }}</div>
+            </div>
+
+            <div>
+              <div class="meta-line" style="justify-content:space-between; padding-top:12px; border-top:1px solid var(--border-hairline); margin-bottom:12px;">
+                <strong class="mono" style="color:var(--green-primary); font-size:0.95rem;">From ₹{{ w.hourly_rate | int }}/hr</strong>
+                <span class="rating-inline tabular-nums">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  {{ w.avg_rating }} <span style="font-weight:400; color:var(--ink-muted);">({{ w.total_reviews }}) &middot; {{ w.completed_jobs }} jobs</span>
+                </span>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <a href="/worker/{{ w.id }}" class="btn btn-primary btn-sm" style="flex:1;">View &amp; Book</a>
+                <button type="button"
+                        class="btn btn-outline btn-sm"
+                        data-open-negotiate
+                        data-worker-id="{{ w.id }}"
+                        data-worker-name="{{ w.full_name }}"
+                        data-service-id=""
+                        data-service-title="{{ w.primary_category }} Service"
+                        data-base-price="{{ w.hourly_rate | int }}">
+                  Negotiate Price
+                </button>
+                <a href="/messages?with={{ w.id }}" class="btn btn-outline btn-sm">Chat</a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

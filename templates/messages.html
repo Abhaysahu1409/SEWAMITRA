@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Messages — SEWAMITRA{% endblock %}
+
+{% block content %}
+<section class="section" style="padding:36px 0 64px;">
+  <div class="container">
+    <div style="margin-bottom:20px;">
+      <h1 style="font-size:1.65rem;">Direct Customer–Worker Messaging</h1>
+      <p style="color:var(--ink-secondary); margin:0;">Coordinate arrival timings, material requirements, and scope directly.</p>
+    </div>
+
+    <div class="chat-shell">
+      <div class="chat-sidebar">
+        <strong style="display:block; font-size:0.85rem; color:var(--ink-muted); margin-bottom:10px;">Conversations</strong>
+        {% for p in partners %}
+          <a href="/messages?with={{ p.id }}" class="chat-partner {% if selected_partner and selected_partner.id == p.id %}active{% endif %}">
+            <strong style="display:block; font-size:0.92rem;">{{ p.full_name }}</strong>
+            <span style="font-size:0.78rem; color:var(--ink-muted);">{{ p.role }} &middot; {{ p.area }}</span>
+          </a>
+        {% endfor %}
+      </div>
+
+      <div class="chat-main">
+        {% if selected_partner %}
+          <div>
+            <div style="padding:14px 20px; border-bottom:1px solid var(--border-hairline); background:var(--bg-subtle);">
+              <strong>{{ selected_partner.full_name }}</strong>
+              <span style="font-size:0.8rem; color:var(--ink-muted);"> &middot; {{ selected_partner.role }} &middot; {{ selected_partner.area }}</span>
+            </div>
+            <div class="chat-messages">
+              {% if (thread | length) == 0 %}
+                <p style="color:var(--ink-muted); font-size:0.9rem;">Start the conversation with {{ selected_partner.full_name }} below.</p>
+              {% else %}
+                {% for m in thread %}
+                  <div class="chat-bubble {% if m.sender_id == current_user.id %}mine{% else %}theirs{% endif %}">
+                    <div style="font-size:0.75rem; font-weight:600; color:var(--ink-muted); margin-bottom:4px;">{{ m.sender_name }}</div>
+                    <div>{{ m.content }}</div>
+                    <div class="mono" style="font-size:0.7rem; color:var(--ink-muted); margin-top:4px;">{{ m.created_at }}</div>
+                  </div>
+                {% endfor %}
+              {% endif %}
+            </div>
+          </div>
+
+          <form action="/api/messages" method="POST" data-ajax-form data-success-msg="Message sent." style="padding:14px 20px; border-top:1px solid var(--border-hairline); display:flex; gap:10px;">
+            <input type="hidden" name="receiver_id" value="{{ selected_partner.id }}">
+            <input name="content" class="input" required placeholder="Type your message to {{ selected_partner.full_name }}..." autocomplete="off">
+            <button type="submit" class="btn btn-primary">Send</button>
+          </form>
+        {% else %}
+          <div style="padding:32px; color:var(--ink-muted);">Select a contact to view messages.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

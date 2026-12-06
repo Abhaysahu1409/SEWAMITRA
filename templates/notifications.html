@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications — SEWAMITRA{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:860px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:24px;">
+      <div>
+        <h1 style="font-size:1.65rem;">Notifications</h1>
+        <p style="color:var(--ink-secondary); margin:0;">Booking updates, quotation offers, verification alerts, and wallet credits.</p>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm"
+              data-action-url="/api/notifications/read-all"
+              data-action-payload="{}"
+              data-success-msg="All notifications marked as read.">
+        Mark All Read
+      </button>
+    </div>
+
+    {% if (notifications | length) == 0 %}
+      <div class="card empty-state">
+        <div class="icon-tile icon-tile-blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        </div>
+        <h3>You are all caught up</h3>
+        <p>Booking updates, quotation offers, and wallet notifications will appear here.</p>
+        <a href="/dashboard" class="btn btn-outline btn-sm">Back to Dashboard</a>
+      </div>
+    {% else %}
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        {% for n in notifications %}
+          <a href="{{ n.link_url or '/notifications' }}" class="card card-hover" style="display:block; color:inherit; {% if not n.is_read %}border-color:var(--blue-primary); background:var(--blue-tint);{% endif %}">
+            <div class="meta-line" style="justify-content:space-between; margin-bottom:4px;">
+              <strong>{{ n.title }}</strong>
+              <span class="mono" style="font-size:0.78rem;">{{ n.category }} &middot; {{ n.created_at }}</span>
+            </div>
+            <p style="font-size:0.9rem; color:var(--ink-secondary); margin:0;">{{ n.message }}</p>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

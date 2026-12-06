@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}About SEWAMITRA — Cooperative Charter{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="hero-kicker">About SEWAMITRA</div>
+    <h1 class="hero-title" style="max-width:24ch;">Cooperative Infrastructure for Local Skilled Work</h1>
+    <p class="hero-subtitle" style="margin-top:12px;">
+      Unlike centralized gig aggregators that dictate fixed pricing and take steep commissions, SEWAMITRA is built as a cooperative platform where workers remain independent professionals and communities grow together.
+    </p>
+
+    <div class="hero-metrics-strip" style="margin-bottom:48px;">
+      <div class="metric-item">
+        <strong class="tabular-nums">{{ stats.workers }}</strong>
+        <span>Registered Local Workers</span>
+      </div>
+      <div class="metric-item">
+        <strong class="tabular-nums">{{ stats.verified_workers }}</strong>
+        <span>ID-Verified Specialists</span>
+      </div>
+      <div class="metric-item">
+        <strong class="tabular-nums">{{ stats.communities }}</strong>
+        <span>Active Societies &amp; Campuses</span>
+      </div>
+      <div class="metric-item">
+        <strong class="tabular-nums">{{ stats.businesses }}</strong>
+        <span>Local Supply Businesses</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2 style="font-size:1.3rem; margin-bottom:10px;">Our Six Cooperative Principles</h2>
+        <ul style="padding-left:18px; color:var(--ink-secondary); display:flex; flex-direction:column; gap:8px;">
+          <li><strong>Local Employment First:</strong> Prioritizing neighbourhood artisans within a practical travel radius.</li>
+          <li><strong>Fair &amp; Transparent Pricing:</strong> Workers publish base rates and negotiate quotations directly with households.</li>
+          <li><strong>Worker Independence:</strong> Zero forced job allocation—workers control availability, skills, and service terms.</li>
+          <li><strong>Direct Customer-Worker Connection:</strong> Built-in messaging and transparent booking timelines.</li>
+          <li><strong>Community-Driven Growth:</strong> Group bookings for housing societies, schools, and local hardware partners.</li>
+          <li><strong>Safe &amp; Verified Experiences:</strong> Document verification, two-way ratings, and 1-click SOS escalation.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2 style="font-size:1.3rem; margin-bottom:10px;">Join the Cooperative Ecosystem</h2>
+        <p style="color:var(--ink-secondary);">Choose the role that fits how you participate in your neighbourhood:</p>
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:16px;">
+          <a href="/register/customer" class="btn btn-outline" style="justify-content:space-between;"><span>1. Register as Household / Customer</span><span>&rarr;</span></a>
+          <a href="/register/worker" class="btn btn-primary" style="justify-content:space-between;"><span>2. Join as Independent Worker</span><span>&rarr;</span></a>
+          <a href="/register/community" class="btn btn-outline" style="justify-content:space-between;"><span>3. Register Housing Society / Community</span><span>&rarr;</span></a>
+          <a href="/register/business" class="btn btn-outline" style="justify-content:space-between;"><span>4. List Your Local Shop / Business</span><span>&rarr;</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}SEWAMITRA — Cooperative Gig Services Platform{% endblock %}</title>
+  <meta name="description" content="Connect with trusted independent local workers, transparent quotations, community projects, and local supply partners.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('sewamitra_theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-brand-group">
+        <button type="button" id="global-back-btn" class="back-nav-btn" data-back-btn aria-label="Go back to previous page" title="Go back">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+          <span>Back</span>
+        </button>
+        <a href="/" class="brand-wordmark" aria-label="SEWAMITRA Home">
+          <svg class="brand-mark-svg" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="sewaBrandGrad" x1="2" y1="2" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#16a34a"/>
+                <stop offset="100%" stop-color="#1d4ed8"/>
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="32" height="32" rx="10" fill="url(#sewaBrandGrad)"/>
+            <path d="M11 19.2L15.6 23.8L25 13" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="brand-text">SEWA<span class="brand-accent">MITRA</span></span>
+        </a>
+      </div>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="/services" class="nav-link {% if current_path == '/services' %}active{% endif %}">Services</a>
+        <a href="/workers" class="nav-link {% if current_path == '/workers' %}active{% endif %}">Find Workers</a>
+        <a href="/community" class="nav-link {% if current_path == '/community' %}active{% endif %}">Community</a>
+        <a href="/businesses" class="nav-link {% if current_path == '/businesses' %}active{% endif %}">Businesses</a>
+        <a href="/about" class="nav-link {% if current_path == '/about' %}active{% endif %}">About</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="Toggle dark mode" title="Toggle light or dark theme">
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+        {% if current_user %}
+          <a href="/notifications" class="nav-link">Alerts{% if unread_notifications > 0 %} ({{ unread_notifications }}){% endif %}</a>
+          <a href="/dashboard" class="btn btn-primary btn-sm">Dashboard</a>
+          <form action="/logout" method="POST" style="display:inline;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-outline btn-sm">Sign Out</button>
+          </form>
+        {% else %}
+          <a href="/login" class="btn btn-primary btn-sm">Login / Register</a>
+        {% endif %}
+      </div>
+
+      <div class="mobile-controls">
+        <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="Toggle dark mode" title="Toggle light or dark theme">
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+        <button type="button" id="mobile-menu-toggle" class="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-drawer">
+          Menu
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-drawer" class="mobile-drawer">
+      <div class="mobile-drawer-links">
+        <button type="button" class="btn btn-outline btn-sm" data-theme-toggle style="justify-content:space-between;">
+          <span>Switch Light / Dark Theme</span>
+        </button>
+        <a href="/" class="nav-link">Home</a>
+        <a href="/services" class="nav-link">Services</a>
+        <a href="/workers" class="nav-link">Find Workers</a>
+        <a href="/community" class="nav-link">Community Projects</a>
+        <a href="/businesses" class="nav-link">Local Businesses</a>
+        <a href="/about" class="nav-link">About SEWAMITRA</a>
+        <a href="/safety" class="nav-link">Safety &amp; Support</a>
+        {% if current_user %}
+          <a href="/dashboard" class="btn btn-primary">Open Dashboard</a>
+          <a href="/bookings" class="nav-link">Bookings &amp; Quotes</a>
+          <a href="/messages" class="nav-link">Messages</a>
+          <a href="/wallet" class="nav-link">Digital Wallet</a>
+          <a href="/notifications" class="nav-link">Notifications ({{ unread_notifications }})</a>
+          <form action="/logout" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-outline" style="width:100%;">Sign Out</button>
+          </form>
+        {% else %}
+          <a href="/login" class="btn btn-primary">Login / Register</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  {% if flash_messages and (flash_messages | length) > 0 %}
+    <div class="container flash-stack">
+      {% for cat, msg in flash_messages %}
+        <div class="alert alert-{{ cat }}" role="status">
+          <span>{{ msg }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="/" class="brand-wordmark">SEWA<span>MITRA</span></a>
+          <p style="margin-top: 10px; color: var(--ink-secondary); max-width: 34ch;">
+            A cooperative gig services platform empowering independent local workers, households, housing societies, and neighbourhood businesses.
+          </p>
+        </div>
+        <div>
+          <strong>Platform</strong>
+          <ul class="footer-links">
+            <li><a href="/services">Service Categories</a></li>
+            <li><a href="/workers">Find Local Workers</a></li>
+            <li><a href="/community">Community Projects</a></li>
+            <li><a href="/businesses">Local Business Directory</a></li>
+            <li><a href="/reviews">Ratings &amp; Reviews</a></li>
+          </ul>
+        </div>
+        <div>
+          <strong>Join SEWAMITRA</strong>
+          <ul class="footer-links">
+            <li><a href="/register/customer">Customer Account</a></li>
+            <li><a href="/register/worker">Independent Worker</a></li>
+            <li><a href="/register/community">Community / Society</a></li>
+            <li><a href="/register/business">Local Business Partner</a></li>
+            <li><a href="/login">Sign In</a></li>
+          </ul>
+        </div>
+        <div>
+          <strong>Trust &amp; Safety</strong>
+          <ul class="footer-links">
+            <li><a href="/about">Cooperative Charter</a></li>
+            <li><a href="/safety">Safety &amp; SOS Help</a></li>
+            <li><a href="/bookings">Bookings &amp; Negotiations</a></li>
+            <li><a href="/wallet">Digital Wallet</a></li>
+            <li><a href="/messages">Direct Messaging</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>SEWAMITRA Cooperative Services Platform &copy; 2026</span>
+        <span>0% Hidden Commission &middot; Direct Customer-Worker Pricing &middot; Razorpay Test Mode</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Shared Razorpay Test Mode Checkout Modal -->
+  <div id="razorpay-test-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rzp-modal-title">
+    <div class="modal-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3 id="rzp-modal-title">Razorpay Test Mode Checkout</h3>
+        <button type="button" id="close-razorpay-modal" class="btn btn-outline btn-sm">Close</button>
+      </div>
+      <p style="color:var(--ink-secondary); font-size:0.9rem;">
+        This runs strictly in <strong>Razorpay Test Mode</strong> (Key ID: <span class="mono">{{ razorpay_key_id or 'rzp_test_sewamitra_demo' }}</span>). No real money is debited.
+      </p>
+      <div class="card" style="background:var(--bg-subtle); margin:16px 0;">
+        <div class="meta-line" style="justify-content:space-between;">
+          <span>Test Payable Amount</span>
+          <strong id="rzp-modal-amount" class="mono" style="font-size:1.3rem; color:var(--green-primary);">₹0</strong>
+        </div>
+        <div class="meta-line" style="margin-top:8px;">
+          <span>Method: UPI / Card Sandbox</span>
+          <span>&middot;</span>
+          <span>Status: Test Mode Simulation</span>
+        </div>
+      </div>
+      <button type="button" id="confirm-razorpay-test" class="btn btn-blue" style="width:100%;">
+        Complete Simulated Test Payment
+      </button>
+    </div>
+  </div>
+
+  <!-- Shared Quick Price Negotiation Modal -->
+  <div id="negotiate-price-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="nego-modal-title">
+    <div class="modal-panel" style="max-width:540px; max-height:92vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
+        <div>
+          <h3 id="nego-modal-title" style="margin:0;">Negotiate Service Price</h3>
+          <div id="nego-modal-subtitle" style="font-size:0.84rem; color:var(--ink-secondary); margin-top:2px;">Propose a fair rate directly to the worker</div>
+        </div>
+        <button type="button" id="close-negotiate-modal" class="btn btn-outline btn-sm">Close</button>
+      </div>
+
+      <div class="nego-summary-bar">
+        <div>
+          <div style="font-size:0.76rem; color:var(--ink-muted); font-weight:600;">Worker &amp; Service</div>
+          <strong id="nego-display-worker" style="font-size:0.95rem;">Worker</strong>
+          <div id="nego-display-service" style="font-size:0.84rem; color:var(--ink-secondary);">Service</div>
+        </div>
+        <div style="text-align:right; flex-shrink:0;">
+          <div style="font-size:0.76rem; color:var(--ink-muted); font-weight:600;">Listed Rate</div>
+          <strong id="nego-display-base" class="mono" style="font-size:1.15rem; color:var(--ink-primary);">₹0</strong>
+        </div>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <div style="font-size:0.82rem; font-weight:600; color:var(--ink-secondary); margin-bottom:6px;">Quick Offer Presets</div>
+        <div class="nego-presets" id="nego-modal-presets">
+          <button type="button" class="nego-preset-btn" data-nego-pct="-15">-15%</button>
+          <button type="button" class="nego-preset-btn active" data-nego-pct="-10">-10% (Popular)</button>
+          <button type="button" class="nego-preset-btn" data-nego-pct="-5">-5%</button>
+          <button type="button" class="nego-preset-btn" data-nego-pct="0">Listed Rate</button>
+        </div>
+      </div>
+
+      {% if current_user %}
+        <form id="nego-modal-form" action="/api/bookings" method="POST" data-ajax-form data-success-msg="Price offer sent! Track counter-offers in Bookings." data-redirect="/bookings">
+          <input type="hidden" id="nego-worker-id" name="worker_id" value="">
+          <input type="hidden" id="nego-service-id" name="service_id" value="">
+          <input type="hidden" id="nego-base-price" value="500">
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="nego-service-title">Service / Job Title</label>
+              <input id="nego-service-title" name="service_title" class="input" required>
+            </div>
+            <div class="form-group">
+              <label for="nego-budget">Your Proposed Offer (₹)</label>
+              <input id="nego-budget" name="proposed_budget" type="number" min="50" required class="input mono">
+              <div id="nego-diff-label" class="nego-diff-line"></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="nego-note">Why this price? (Negotiation Note)</label>
+            <input id="nego-note" name="negotiation_note" class="input" placeholder="e.g. Straightforward check-up, flexible afternoon timing">
+          </div>
+
+          <div class="form-group">
+            <label for="nego-desc">Work Scope &amp; Details</label>
+            <textarea id="nego-desc" name="description" class="input" style="min-height:74px;" required placeholder="Describe the repair/task details so the worker can confirm or counter-offer."></textarea>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="nego-date">Preferred Date</label>
+              <input id="nego-date" name="scheduled_date" type="date" class="input" required value="2026-12-10">
+            </div>
+            <div class="form-group">
+              <label for="nego-time">Time Slot</label>
+              <select id="nego-time" name="scheduled_time" class="input">
+                <option value="10:00 AM">10:00 AM</option>
+                <option value="12:30 PM">12:30 PM</option>
+                <option value="03:30 PM">03:30 PM</option>
+                <option value="06:00 PM">06:00 PM</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="nego-addr">Service Address</label>
+            <input id="nego-addr" name="address" class="input" required value="{{ current_user.area }}, {{ current_user.city }}">
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;">Send Price Offer &amp; Start Negotiation</button>
+        </form>
+      {% else %}
+        <div id="nego-guest-box">
+          <div class="form-group">
+            <label for="nego-budget">Preview Your Proposed Offer (₹)</label>
+            <input id="nego-budget" type="number" min="50" class="input mono" value="450">
+            <div id="nego-diff-label" class="nego-diff-line"></div>
+          </div>
+          <input type="hidden" id="nego-base-price" value="500">
+          <p style="font-size:0.875rem; color:var(--ink-secondary); margin:0 0 14px;">
+            Sign in with your Customer account (or try the 1-click Demo Customer login) to send this offer directly and exchange counter-offers with the worker.
+          </p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a id="nego-signin-link" href="/login" class="btn btn-primary" style="flex:1;">Sign In to Send Offer</a>
+            <a id="nego-profile-link" href="/workers" class="btn btn-outline">View Worker Profile</a>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- SEWAMITRA Sahayak AI Assistant -->
+  <button type="button" id="ai-fab" class="ai-fab" aria-expanded="false" aria-controls="ai-assistant-panel" title="Open SEWAMITRA AI Assistant">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/>
+      <path d="M5 18l.9 2.1L8 21l-2.1.9L5 24l-.9-2.1L2 21l2.1-.9L5 18z"/>
+    </svg>
+    <span>AI Assistant</span>
+  </button>
+
+  <section id="ai-assistant-panel" class="ai-assistant-panel" role="dialog" aria-label="SEWAMITRA AI Assistant" aria-hidden="true">
+    <header class="ai-panel-header">
+      <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+        <div class="icon-tile icon-tile-green" style="width:36px; height:36px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <h3 style="font-size:0.98rem; line-height:1.2;">SEWAMITRA Sahayak</h3>
+          <div style="font-size:0.75rem; color:var(--ink-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Service matcher, fair rates &amp; quote helper</div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+        <button type="button" id="ai-clear-btn" class="btn btn-outline btn-sm" style="min-height:30px; padding:4px 10px; font-size:0.75rem;">Clear</button>
+        <button type="button" id="ai-close-btn" class="btn btn-outline btn-sm" style="min-height:30px; padding:4px 10px; font-size:0.75rem;" aria-label="Close AI Assistant">Close</button>
+      </div>
+    </header>
+
+    <div id="ai-chat-messages" class="ai-panel-messages" aria-live="polite"></div>
+
+    <div id="ai-quick-prompts" class="ai-quick-prompts">
+      <button type="button" class="ai-prompt-btn" data-ai-prompt="Estimate fair cost for tripping MCB panel repair in Pune">Estimate MCB repair cost</button>
+      <button type="button" class="ai-prompt-btn" data-ai-prompt="Which verified plumber or carpenter is available right now?">Find available workers</button>
+      <button type="button" class="ai-prompt-btn" data-ai-prompt="Help me write a polite counter-offer message for a ₹480 service quote">Draft negotiation note</button>
+    </div>
+
+    <form id="ai-chat-form" class="ai-panel-form">
+      <input type="text" id="ai-chat-input" class="input" placeholder="Ask about services, prices, or workers..." maxlength="1200" autocomplete="off" aria-label="Ask SEWAMITRA AI Assistant">
+      <button type="submit" id="ai-chat-send" class="btn btn-primary btn-sm">Send</button>
+    </form>
+  </section>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Dashboard — SEWAMITRA{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="workspace-layout">
+    <aside class="sidebar-nav" aria-label="Customer Workspace">
+      <div style="margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--border-hairline);">
+        <strong style="display:block;">{{ current_user.full_name }}</strong>
+        <span style="font-size:0.8rem; color:var(--ink-muted);">Customer &middot; {{ current_user.area }}</span>
+      </div>
+      <a href="/dashboard/customer" class="sidebar-link active">Overview</a>
+      <a href="/workers" class="sidebar-link">Find Workers</a>
+      <a href="/bookings" class="sidebar-link">Bookings &amp; Quotes</a>
+      <a href="/messages" class="sidebar-link">Messages ({{ unread_messages }})</a>
+      <a href="/wallet" class="sidebar-link">Digital Wallet</a>
+      <a href="/reviews" class="sidebar-link">Ratings &amp; Reviews</a>
+      <a href="/community" class="sidebar-link">Community Projects</a>
+      <a href="/safety" class="sidebar-link">Safety &amp; Complaints</a>
+    </aside>
+
+    <div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:24px;">
+        <div>
+          <h1 style="font-size:1.65rem;">Customer Dashboard</h1>
+          <p style="color:var(--ink-secondary); margin:0;">Manage service requests, compare worker quotations, and track active jobs.</p>
+        </div>
+        <a href="/workers" class="btn btn-primary">Book a Local Worker</a>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:28px;">
+        <div class="card kpi-card">
+          <div class="kpi-label">Total Bookings</div>
+          <strong class="kpi-value tabular-nums">{{ bookings | length }}</strong>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Wallet Balance</div>
+          <strong class="kpi-value mono" style="color:var(--green-primary);">₹{{ wallet.balance | int if wallet else 0 }}</strong>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Unread Messages</div>
+          <strong class="kpi-value tabular-nums">{{ unread_messages }}</strong>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:28px;">
+        <h2 style="font-size:1.15rem; margin-bottom:12px;">Quick Service Search</h2>
+        <form action="/workers" method="GET" class="form-grid" style="align-items:end;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="dash-cat">Category</label>
+            <select id="dash-cat" name="category" class="input">
+              <option value="">All Service Categories</option>
+              {% for c in categories %}
+                <option value="{{ c.name }}">{{ c.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <input name="location" class="input" placeholder="Area (e.g. Kothrud)" value="{{ current_user.area }}">
+            <button type="submit" class="btn btn-blue">Search</button>
+          </div>
+        </form>
+      </div>
+
+      <h2 style="font-size:1.25rem; margin-bottom:14px;">Recent Bookings &amp; Quotations</h2>
+      {% if (bookings | length) == 0 %}
+        <div class="card empty-state">
+          <div class="icon-tile icon-tile-green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+          </div>
+          <h3>No service bookings yet</h3>
+          <p>Find a verified nearby worker to request your first transparent quotation.</p>
+          <a href="/workers" class="btn btn-primary btn-sm">Browse Workers</a>
+        </div>
+      {% else %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Service</th>
+                <th>Worker</th>
+                <th>Schedule</th>
+                <th class="text-right">Agreed / Est.</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for b in bookings %}
+                <tr>
+                  <td class="mono">{{ b.booking_code }}</td>
+                  <td>
+                    <strong>{{ b.service_title }}</strong><br>
+                    <span style="font-size:0.8rem; color:var(--ink-muted);">{{ b.category }}</span>
+                  </td>
+                  <td>{{ b.worker_name }}</td>
+                  <td style="white-space:nowrap;">{{ b.scheduled_date }} &middot; {{ b.scheduled_time }}</td>
+                  <td class="text-right mono">₹{{ (b.agreed_price or b.proposed_budget) | int }}</td>
+                  <td>
+                    <span class="status-label {% if b.status in ['Paid', 'Completed', 'Accepted'] %}status-verified{% elif b.status == 'Cancelled' %}status-danger{% else %}status-info{% endif %}">
+                      {{ b.status }}
+                    </span>
+                  </td>
+                  <td>
+                    {% if b.status in ['Requested', 'Quoted', 'Negotiating'] %}
+                      <a href="/bookings?id={{ b.id }}" class="btn btn-primary btn-sm">Negotiate Price</a>
+                    {% else %}
+                      <a href="/bookings?id={{ b.id }}" class="btn btn-outline btn-sm">Manage</a>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

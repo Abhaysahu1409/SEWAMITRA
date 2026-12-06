@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Local Business Directory — SEWAMITRA{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="hero-kicker">Neighbourhood Supply &amp; Tool Partners</div>
+        <h1 class="section-title">Local Business Directory</h1>
+        <p class="section-desc">Connect with nearby hardware shops, plumbing distributors, paint studios, and worker tool rental hubs.</p>
+      </div>
+      {% if not current_user %}
+        <a href="/register/business" class="btn btn-primary">List Your Business</a>
+      {% endif %}
+    </div>
+
+    {% if my_business %}
+      <div class="card" style="margin-bottom:32px; background:var(--bg-subtle);">
+        <div class="grid-2">
+          <div>
+            <h2 style="font-size:1.2rem; margin-bottom:10px;">Manage Shop Profile ({{ my_business.business_name }})</h2>
+            <form action="/api/businesses/profile" method="POST" data-ajax-form data-success-msg="Business profile updated!">
+              <div class="form-group">
+                <label for="mb-prod">Products &amp; Services</label>
+                <textarea id="mb-prod" name="products_services" class="input">{{ my_business.products_services }}</textarea>
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="mb-hrs">Opening Hours</label>
+                  <input id="mb-hrs" name="opening_hours" class="input" value="{{ my_business.opening_hours }}">
+                </div>
+                <div class="form-group">
+                  <label for="mb-ph">Phone</label>
+                  <input id="mb-ph" name="phone" class="input" value="{{ my_business.phone }}">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Save Business Details</button>
+            </form>
+          </div>
+          <div>
+            <h2 style="font-size:1.2rem; margin-bottom:10px;">Customer &amp; Worker Inquiries ({{ inquiries | length }})</h2>
+            {% if (inquiries | length) == 0 %}
+              <p style="color:var(--ink-muted);">No inquiries received yet.</p>
+            {% else %}
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                {% for inq in inquiries %}
+                  <div class="card" style="padding:12px;">
+                    <div class="meta-line" style="justify-content:space-between;">
+                      <strong>{{ inq.sender_name }}</strong>
+                      <span class="mono">{{ inq.sender_contact }}</span>
+                    </div>
+                    <p style="font-size:0.875rem; margin:6px 0 0; color:var(--ink-secondary);">{{ inq.message }}</p>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+    <form action="/businesses" method="GET" class="card" style="margin-bottom:28px; background:var(--bg-subtle);">
+      <div class="grid-3" style="gap:12px; align-items:end;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="bq">Search Products or Shop Name</label>
+          <input id="bq" name="q" class="input" value="{{ filters.q or '' }}" placeholder="e.g. MCB, CPVC, Drill rental">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="bcat">Category</label>
+          <select id="bcat" name="category" class="input">
+            <option value="">All Categories</option>
+            <option value="Electrical & Hardware" {% if filters.category == 'Electrical & Hardware' %}selected{% endif %}>Electrical &amp; Hardware</option>
+            <option value="Plumbing Supplies" {% if filters.category == 'Plumbing Supplies' %}selected{% endif %}>Plumbing Supplies</option>
+            <option value="Paints & Woodwork" {% if filters.category == 'Paints & Woodwork' %}selected{% endif %}>Paints &amp; Woodwork</option>
+            <option value="Equipment & Tool Rental" {% if filters.category == 'Equipment & Tool Rental' %}selected{% endif %}>Equipment &amp; Tool Rental</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="submit" class="btn btn-primary">Search Directory</button>
+          <a href="/businesses" class="btn btn-outline">Reset</a>
+        </div>
+      </div>
+    </form>
+
+    <div class="grid-2">
+      {% for b in businesses %}
+        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+          <div>
+            <div class="meta-line" style="justify-content:space-between; margin-bottom:6px;">
+              <strong style="color:var(--blue-primary);">{{ b.category }}</strong>
+              <span class="status-label status-verified">Verified Partner</span>
+            </div>
+            <h2 style="font-size:1.25rem; margin-bottom:6px;">{{ b.business_name }}</h2>
+            <p style="font-size:0.9rem; color:var(--ink-secondary);">{{ b.description }}</p>
+            <div style="font-size:0.85rem; margin-bottom:8px;">
+              <strong>Products &amp; Services:</strong> {{ b.products_services }}
+            </div>
+            <div class="meta-line">
+              <span>{{ b.address }}</span>
+              <span>&middot;</span>
+              <span>Hours: {{ b.opening_hours }}</span>
+            </div>
+          </div>
+
+          <div class="meta-line" style="justify-content:space-between; padding-top:12px; border-top:1px solid var(--border-hairline);">
+            <strong class="mono">{{ b.phone }}</strong>
+            <button type="button" class="btn btn-blue btn-sm" data-open-inquiry data-business-id="{{ b.id }}" data-business-name="{{ b.business_name }}">
+              Send Inquiry
+            </button>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Business Inquiry Modal -->
+<div id="business-inquiry-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="inq-modal-title">
+  <div class="modal-panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <h3 id="inq-modal-title">Inquire: <span id="inq-business-name"></span></h3>
+      <button type="button" id="close-biz-modal" class="btn btn-outline btn-sm">Close</button>
+    </div>
+    <form action="/api/businesses/inquire" method="POST" data-ajax-form data-success-msg="Inquiry sent to shop owner!">
+      <input type="hidden" id="inq-business-id" name="business_id">
+      <div class="form-group">
+        <label for="inq-name">Your Name</label>
+        <input id="inq-name" name="sender_name" class="input" required value="{{ current_user.full_name if current_user else '' }}">
+      </div>
+      <div class="form-group">
+        <label for="inq-contact">Phone / Email</label>
+        <input id="inq-contact" name="sender_contact" class="input" required value="{{ current_user.phone if current_user else '' }}">
+      </div>
+      <div class="form-group">
+        <label for="inq-msg">Parts / Tools Inquiry</label>
+        <textarea id="inq-msg" name="message" class="input" required placeholder="Ask about availability, bulk rates, or rental timings."></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Send Shop Inquiry</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

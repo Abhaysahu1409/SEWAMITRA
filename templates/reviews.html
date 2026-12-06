@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Ratings &amp; Reviews — SEWAMITRA{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div style="margin-bottom:28px;">
+      <div class="hero-kicker">Two-Way Accountability</div>
+      <h1 class="section-title">Ratings &amp; Community Reviews</h1>
+      <p class="section-desc">Both customers and workers rate each other after completed jobs to maintain mutual respect and reliability.</p>
+    </div>
+
+    {% if current_user and (eligible_bookings | length) > 0 %}
+      <div class="card" style="margin-bottom:32px; background:var(--bg-subtle);">
+        <h2 style="font-size:1.2rem; margin-bottom:12px;">Submit Review for Completed Booking</h2>
+        <form action="/api/reviews" method="POST" data-ajax-form data-success-msg="Thank you! Your review has been published.">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="rev-bk">Completed Booking</label>
+              <select id="rev-bk" name="booking_id" class="input">
+                {% for eb in eligible_bookings %}
+                  <option value="{{ eb.id }}">{{ eb.booking_code }} — {{ eb.service_title }} ({% if current_user.id == eb.customer_id %}{{ eb.worker_name }}{% else %}{{ eb.customer_name }}{% endif %})</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="rev-rate">Rating (1 to 5)</label>
+              <select id="rev-rate" name="rating" class="input">
+                <option value="5">5 / 5 — Excellent</option>
+                <option value="4">4 / 5 — Good</option>
+                <option value="3">3 / 5 — Satisfactory</option>
+                <option value="2">2 / 5 — Needs Improvement</option>
+                <option value="1">1 / 5 — Poor</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="rev-cmt">Review Comment</label>
+            <textarea id="rev-cmt" name="comment" class="input" required minlength="5" placeholder="Share punctuality, pricing fairness, and workmanship details."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Publish Review</button>
+        </form>
+      </div>
+    {% endif %}
+
+    <div class="grid-2">
+      {% for r in reviews %}
+        <div class="card">
+          <div class="meta-line" style="justify-content:space-between; margin-bottom:8px;">
+            <span class="status-label status-verified">{{ r.rating }} / 5 Rating</span>
+            <span class="mono" style="font-size:0.78rem;">{{ r.booking_code }} &middot; {{ r.category }}</span>
+          </div>
+          <p style="font-size:0.95rem; margin-bottom:12px;">"{{ r.comment }}"</p>
+          <div class="meta-line">
+            <strong>{{ r.reviewer_name }}</strong> ({{ r.reviewer_role }})
+            <span>&rarr;</span>
+            <strong>{{ r.reviewee_name }}</strong>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
