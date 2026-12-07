@@ -5,7 +5,6 @@ SEWAMITRA is a cooperative gig services platform connecting households, independ
 ## Technology Stack
 
 - **Frontend**: HTML5, CSS3, Vanilla JavaScript
-- **Templates**: Jinja2
 - **Backend**: Python 3.11+, Flask.
 - **Database**: SQLite (`sewamitra.db`, schema in `schema.sql`)
 
